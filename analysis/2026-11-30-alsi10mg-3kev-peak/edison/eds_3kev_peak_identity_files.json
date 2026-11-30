@@ -1,0 +1,85 @@
+{
+  "data": [
+    {
+      "id": 31643568,
+      "data_storage_id": "181293bb-a77e-45ae-8c3f-422592983792",
+      "operation": "create",
+      "actor_id": "26afc072-3954-4905-ae21-6a183ab77abb",
+      "actor_type": "trajectory",
+      "timestamp": "2026-11-30T23:00:46.476463Z",
+      "data_storage": {
+        "name": "pqa:docs:26afc072-3954-4905-ae21-6a183ab77abb",
+        "description": null,
+        "is_collection": false,
+        "status": "active",
+        "content": null,
+        "embedding": null,
+        "user_id": "6B7I3jBq2AMkM6FDioM4NfRp3PU2",
+        "group_id": null,
+        "created_by": null,
+        "label": "cc443d3defb6",
+        "parent_id": null,
+        "dataset_id": "47c2817a-ec45-4bce-a94c-50426d40a85a",
+        "project_id": null,
+        "share_status": "private",
+        "short_alias": null,
+        "id": "181293bb-a77e-45ae-8c3f-422592983792",
+        "path": "cc443d3defb6",
+        "created_at": "2026-11-30T23:00:46.381646Z",
+        "modified_at": "2026-11-30T23:00:49.721798Z",
+        "tags": null,
+        "file_path": "/tmp/tmp6mv_qoly.pkl",
+        "metadata": {
+          "size": 93626236
+        },
+        "trajectory_id": null,
+        "project_name": null,
+        "project_description": null,
+        "is_kosmos_project": null
+      }
+    },
+    {
+      "id": 31643506,
+      "data_storage_id": "26e52fb5-65e1-498e-b183-91d76a423a68",
+      "operation": "create",
+      "actor_id": "26afc072-3954-4905-ae21-6a183ab77abb",
+      "actor_type": "trajectory",
+      "timestamp": "2026-11-30T22:58:58.973867Z",
+      "data_storage": {
+        "name": "Near-3-keV Candidate Assignments",
+        "description": "Candidate energies are too close for reliable identification from centroid position alone. The table emphasizes count-rate behavior, companion-line families, and the calculated Al\u2013Si mixed-sum diagnostic.",
+        "is_collection": false,
+        "status": "active",
+        "content": null,
+        "embedding": null,
+        "user_id": "6B7I3jBq2AMkM6FDioM4NfRp3PU2",
+        "group_id": null,
+        "created_by": null,
+        "label": "f72340cc41f5",
+        "parent_id": null,
+        "dataset_id": "7f09a1e6-6cdc-4c0b-a0a5-ef4259c8bb8d",
+        "project_id": null,
+        "share_status": "private",
+        "short_alias": null,
+        "id": "26e52fb5-65e1-498e-b183-91d76a423a68",
+        "path": "f72340cc41f5",
+        "created_at": "2026-11-30T22:58:58.942064Z",
+        "modified_at": "2026-11-30T22:58:58.942064Z",
+        "tags": null,
+        "file_path": null,
+        "metadata": {
+          "session_id": "26afc072-3954-4905-ae21-6a183ab77abb",
+          "artifact_id": "fca216e9-f1e1-4d81-acd3-e87e3c1852f1",
+          "state_artifact_id": "artifact-00",
+          "artifact_type": "table",
+          "artifact_title": "Near-3-keV Candidate Assignments",
+          "artifact_caption": "Candidate energies are too close for reliable identification from centroid position alone. The table emphasizes count-rate behavior, companion-line families, and the calculated Al\u2013Si mixed-sum diagnostic."
+        },
+        "trajectory_id": null,
+        "project_name": null,
+        "project_description": null,
+        "is_kosmos_project": null
+      }
+    }
+  ]
+}
