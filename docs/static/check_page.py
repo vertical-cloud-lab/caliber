@@ -148,8 +148,9 @@ with sync_playwright() as p:
             time.sleep(0.5)
         seen = frame.evaluate("() => ({referrer: document.referrer, parent: location.ancestorOrigins[0], title: document.title})")
         error = frame.locator(".ytp-error").count()
+        buttons = play.count()
         played = None
-        if play.count():
+        if buttons:
             play.first.click()
             time.sleep(8)
             played = frame.evaluate("""() => {
@@ -157,5 +158,5 @@ with sync_playwright() as p:
               return {currentTime: v ? Math.round(v.currentTime * 10) / 10 : null, paused: v ? v.paused : null,
                       text: document.body.innerText.replace(/\\n/g, ' | ').slice(0, 120)};
             }""")
-        print(f"\n{src}\n  player sees: {seen}; play button {play.count()}; error overlay {error}\n  after pressing play: {played}")
+        print(f"\n{src}\n  player sees: {seen}; play buttons {buttons}; error overlay {error}\n  after pressing play: {played}")
     browser.close()
