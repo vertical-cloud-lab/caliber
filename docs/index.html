@@ -89,6 +89,7 @@
     .side figure { margin: 0; }
     .clips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 1.5rem; margin: 1.75rem 0; align-items: start; }
     .clips figure { margin: 0; }
+    .clips .solo { grid-column: 1 / -1; justify-self: center; width: calc(50% - .75rem); }
     figcaption { font-size: .92rem; color: var(--muted); margin-top: .7rem; line-height: 1.5; }
     figcaption b { color: var(--text); }
     details { margin-top: .45rem; }
@@ -153,6 +154,7 @@
       h2 { font-size: 1.6rem; }
       .teaser .subtitle { font-size: 1.1rem; }
       .clips { grid-template-columns: 1fr; }
+      .clips .solo { width: auto; justify-self: stretch; }
       .side { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .button { font-size: .92rem; padding: .45em .95em; }
@@ -253,19 +255,30 @@
     <h2>AlSi10Mg against measured standards</h2>
     <div class="prose lead">
       <p>AlSi10Mg is a common alloy for laser powder bed fusion and the lab's first test case. Its Mg is the hard part: at 0.20 to 0.45&nbsp;wt%, the Mg K&alpha; peak is less than 1% the size of the Al K&alpha; peak 230&nbsp;eV away.</p>
-      <p>In November, Ronnie and Xavier measured pure Al, Si and MgO standards at 5 to 25&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6803490926">#12</a>), then a printed, polished AlSi10Mg sample at six settings from the optimizer's Sobol step. Ronnie quantified them in DTSA-II and recorded how he did it. An agent review of the recording and the report found two problems (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930731960">#35</a>). DTSA-II had filled in the MgO standard as pure Mg, which made Mg 1.8 to 2.8 times too high, and the 10 to 25&nbsp;kV standards had been collected at 60 to 99% dead time. With MgO entered as MgO, the 5&nbsp;kV run gives 0.35&nbsp;wt% Mg.</p>
+      <p>In November, Ronnie and Xavier measured pure Al, Si and MgO standards at 5 to 25&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6803490926">#12</a>), then a printed, polished AlSi10Mg sample at six settings from the optimizer's Sobol step. Ronnie quantified them in DTSA-II and recorded how he did it. An agent review of the recording and the report found two problems (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930731960">#35</a>). The first: DTSA-II had filled in the MgO standard as pure Mg, which made Mg 1.8 to 2.8 times too high. With MgO entered as MgO, the 5&nbsp;kV run gives 0.35&nbsp;wt% Mg.</p>
     </div>
     <div class="clips">
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/DHEKKJsm1CE?rel=0&amp;playsinline=1" title="Running standardized quantitative analysis in DTSA-II (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-        <figcaption><b>The quantification as first run, 16 Nov 2026.</b> The recording the review was based on (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930725522">#35</a>).</figcaption>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/DHEKKJsm1CE?rel=0&amp;playsinline=1" title="Running standardized quantitative analysis in DTSA-II (done wrong) (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><b>The quantification as first run, 16 Nov 2026.</b> The recording the review was based on, with MgO taken as pure Mg (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930725522">#35</a>).</figcaption>
       </figure>
       <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/bK6evWjg4cg?rel=0&amp;playsinline=1" title="Running Standards-Based Quantitative analysis on DTSA-II (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><b>The fix, MgO entered as MgO, 3 Dec 2026.</b> Ronnie's walkthrough of standards-based quantification in DTSA-II, with MgO as the standard for both Mg and O (<a href="https://github.com/vertical-cloud-lab/caliber/pull/43#issuecomment-7390763921">#43</a>).</figcaption>
+      </figure>
+      <figure class="solo">
         <div class="embed"><iframe src="https://www.youtube.com/embed/c-_GZN0vRU8?rel=0&amp;playsinline=1" title="DTSA-II sobol sample quantification (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><b>The six runs quantified, 18 Nov 2026,</b> posted with the corrected results (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968629581">#35</a>).</figcaption>
       </figure>
     </div>
     <div class="prose lead">
+      <p>The second problem was dead time. The detector measures one X-ray at a time, and an X-ray that arrives while it is busy is lost; dead time is the share of the time it is busy. DTSA-II compares a sample with its standards in counts per nA of beam current per second of live time, the time the detector was free, so the result is only as good as that live-time correction. At 60 to 99% dead time, the correction fails in three ways (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930731960">#35</a>):</p>
+      <ul>
+        <li><b>Counts go missing.</b> At 99% dead time the detector is free 1% of the time, so misjudging the dead time by 0.1 percentage point changes the live time by 10%; at 10% dead time, the same slip changes it by 0.1%. More X-rays in even meant fewer recorded: 11 times as many reached the detector from the Al standard at 25&nbsp;kV as at 5&nbsp;kV, yet it took 6 minutes, not 1, to record a million counts. The standards came out short of counts, so the 10 to 25&nbsp;kV runs summed to 1.13 to 1.34 instead of 1, and four had an Al k-ratio above 1, as if the alloy gave off more Al X-rays than pure Al.</li>
+        <li><b>X-rays pile up.</b> Two X-rays that arrive almost together are counted as one, at the sum of their energies. That takes counts out of the real peaks and adds false ones, like the peak just under 3&nbsp;keV below.</li>
+        <li><b>Peaks widen.</b> Al K&alpha; in the Al standard widened from 76&nbsp;eV at 5&nbsp;kV to 89&nbsp;eV at 25&nbsp;kV, while in samples counted at lower rates it stays near 76&nbsp;eV. DTSA-II fits each sample with its standards' peak shapes, and Mg K&alpha; sits 230&nbsp;eV from an Al peak over 100 times its size, so a few percent misfit in Al hides the Mg. This is why Mg drifted toward zero as the beam energy rose.</li>
+      </ul>
+      <p>And since every run at one beam energy is divided by the same standards, the error looks like an effect of beam energy, which is what the optimizer is meant to learn.</p>
       <details class="more">
         <summary>The six Sobol runs, and what dead time did to them</summary>
         <div class="tablewrap" tabindex="0" role="region" aria-label="The six Sobol runs">
@@ -282,10 +295,10 @@
             <caption>DTSA-II with MgO entered as MgO. Mg and sums from Ronnie's results (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968567275">#35</a>); currents and the standards' dead times from the review (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930731960">#35</a>).</caption>
           </table>
         </div>
-        <p>Only the 5&nbsp;kV run sums to about 1, and only its standards were collected at a moderate dead time. At higher dead time the standards record too few counts per nA&middot;s, so the Al k-ratio comes out above 1, which is impossible for an alloy that is 90% Al, and the Mg fit drifts toward zero. A second tool agrees: NeXL, Nicholas Ritchie's Julia code, gives the same Al and Si as DTSA-II on these six runs and 0.38&nbsp;wt% Mg at 5&nbsp;kV, but disagrees on Mg above 10&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/issues/40#issuecomment-7361196133">#40</a>).</p>
+        <p>Only the 5&nbsp;kV run sums to about 1, and only its standards were collected at a moderate dead time. A second tool agrees: NeXL, Nicholas Ritchie's Julia code, gives the same Al and Si as DTSA-II on these six runs and 0.38&nbsp;wt% Mg at 5&nbsp;kV, but disagrees on Mg above 10&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/issues/40#issuecomment-7361196133">#40</a>).</p>
         <p>The optimizer's next twelve trials, on 18 and 20 Nov, added two lessons (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7294239444">#35</a>). Trials 6 and 8 to 14 were recorded with a 0.96&nbsp;&micro;s amplifier time while the standards used 7.68&nbsp;&micro;s, so their peaks were wider than the standards' and the fit moved Al and Mg in opposite directions. And two trials had the Mg standard set back to pure Mg.</p>
       </details>
-      <p>One more count-rate effect showed up as a small peak just under 3&nbsp;keV, which looked like argon trapped in pores. Fits in 32 spectra showed it is two Al K&alpha; photons counted as one, a sum peak. Its size follows the count rate alone, about 1.1% of Al K&alpha; per 100,000 counts per second, whatever the beam energy or the sample (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7294211392">#35</a>).</p>
+      <p>The small peak just under 3&nbsp;keV first looked like argon trapped in pores. Fits in 32 spectra showed it is two Al K&alpha; photons counted as one, a sum peak. Its size follows the count rate alone, about 1.1% of Al K&alpha; per 100,000 counts per second, whatever the beam energy or the sample (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7294211392">#35</a>).</p>
     </div>
     <figure>
       <a href="static/images/sum_peak.png"><img src="static/images/sum_peak.png" alt="Left: three AlSi10Mg spectra at 25 kV between 2.6 and 3.5 keV; the peak near 2.97 keV is barely visible at 7 thousand counts per second, small at 32 thousand and large at 238 thousand. Markers show Ar K alpha at 2.957 keV and twice Al K alpha at 2.973 keV. Right: the peak at twice each parent line's energy, as a percent of the parent line, against count rate for AlSi10Mg and the Al, Si and MgO standards; all points fall on one rising line, reaching about 3.5% near 250 thousand counts per second" loading="lazy" width="1800" height="690"></a>
@@ -393,7 +406,7 @@
           <thead><tr><th scope="col">Step</th><th scope="col">Where it stands</th><th scope="col">Thread</th></tr></thead>
           <tbody>
             <tr><td>A bulk reference for AlSi10Mg</td><td>ICP-MS needs HF digestion, which BYU can't do; spark-OES or ICP-OES with an aluminum method are the options being priced.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-7240596667">#12</a></td></tr>
-            <tr><td>Standards at a lower count rate</td><td>Re-collect the 10 to 25&nbsp;kV standards near 10% dead time, at the amplifier time the samples use.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/35">#35</a></td></tr>
+            <tr><td>Standards at a lower count rate</td><td>Re-collect the 10 to 25&nbsp;kV standards near 10% dead time, at a lower beam current and the amplifier time the samples use.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/35">#35</a></td></tr>
             <tr><td>Samples kept under vacuum</td><td>A pumped desiccator held for over two weeks in September, but had lost its vacuum by 2 Dec. Check it once or twice a week.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/16#issuecomment-7361595003">#16</a></td></tr>
             <tr><td>Stripping the C and O peaks</td><td>How removing them in DTSA-II changes the Mg, Al and Si results.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/41">#41</a></td></tr>
             <tr><td>A second quantification tool</td><td>NeXL can be called from Python, so the optimizer could quantify each run itself.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/40">#40</a></td></tr>
@@ -431,7 +444,7 @@
         <figcaption><span class="kind">Sample prep</span><br><b>Checking the fume hood's compressed air for oil</b> before drying stubs with it, 25 Sep 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/pull/6#issuecomment-5839428405">#6</a>).</figcaption>
       </figure>
     </div>
-    <p class="note">The two DTSA-II recordings are in the <a href="#alsi10mg">AlSi10Mg section</a>.</p>
+    <p class="note">The three DTSA-II recordings are in the <a href="#alsi10mg">AlSi10Mg section</a>.</p>
   </div>
 </section>
 

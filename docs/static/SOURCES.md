@@ -20,7 +20,8 @@ The page embeds YouTube's own player for each video (`www.youtube.com/embed/<id>
 
 | Video | Channel | Thread |
 |---|---|---|
-| [`DHEKKJsm1CE`](https://youtu.be/DHEKKJsm1CE) Running standardized quantitative analysis in DTSA-II | Vertical Cloud Lab - SOPs | [#35](https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930725522) |
+| [`DHEKKJsm1CE`](https://youtu.be/DHEKKJsm1CE) Running standardized quantitative analysis in DTSA-II (done wrong) | Vertical Cloud Lab - SOPs | [#35](https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930725522) |
+| [`bK6evWjg4cg`](https://youtu.be/bK6evWjg4cg) Running Standards-Based Quantitative analysis on DTSA-II | Vertical Cloud Lab - SOPs | [PR #43](https://github.com/vertical-cloud-lab/caliber/pull/43#issuecomment-7390763921) |
 | [`c-_GZN0vRU8`](https://youtu.be/c-_GZN0vRU8) DTSA-II sobol sample quantification | BYU Vertical Cloud Lab | [#35](https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968629581) |
 | [`TNEI0Uvtbqg`](https://youtu.be/TNEI0Uvtbqg) MgO cube splitting fail | BYU Vertical Cloud Lab | [#12](https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6048122510) |
 | [`NU8pUEqJcpE`](https://youtube.com/shorts/NU8pUEqJcpE) Cleaving MgO crystal for EDS standard use | BYU Vertical Cloud Lab | [#12](https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6090069989) |
