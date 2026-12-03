@@ -205,6 +205,8 @@
   </div>
 </header>
 
+<main>
+
 <section class="teaser">
   <div class="container">
     <figure>
@@ -227,10 +229,10 @@
       <p>Where it stands in December 2026: against measured standards, AlSi10Mg's Mg comes out at 0.35&nbsp;wt% at 5&nbsp;kV, inside its specification, and the first atomized bronze powder falls inside its alloy limits at 20&nbsp;kV. Six Sobol-sampled settings and a dozen chosen by the optimizer have been measured. The independent bulk analysis is not in yet, so the optimizer still scores each run against the middle of the specification.</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>0.35&nbsp;wt%</b><span>Mg in AlSi10Mg at 5&nbsp;kV against measured standards; the specification is 0.20 to 0.45</span></div>
-      <div class="stat"><b>4 of 4</b><span>alloying elements of the first bronze powder inside the C63000 limits at 20&nbsp;kV</span></div>
-      <div class="stat"><b>17</b><span>AlSi10Mg spectra at settings from Sobol sampling and Bayesian optimization</span></div>
-      <div class="stat"><b>98</b><span>EMsoft programs compiled from source and run on a CPU-only runner</span></div>
+      <div class="stat"><b>0.35&nbsp;wt%</b><span>Mg in AlSi10Mg at 5&nbsp;kV (spec: 0.20 to&nbsp;0.45)</span></div>
+      <div class="stat"><b>4 of 4</b><span>bronze elements inside the C63000 limits</span></div>
+      <div class="stat"><b>17</b><span>AlSi10Mg spectra for the optimizer so&nbsp;far</span></div>
+      <div class="stat"><b>98</b><span>EMsoft programs built on a CPU-only runner</span></div>
     </div>
     <p class="note">Sources: AlSi10Mg in <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968567275">#35</a>, the bronze in <a href="https://github.com/vertical-cloud-lab/caliber/pull/28">#28</a>, the optimizer runs in <a href="https://github.com/vertical-cloud-lab/caliber/pull/24">#24</a> and <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7362460908">#35</a>, and EMsoft in <a href="https://github.com/vertical-cloud-lab/caliber/issues/9#issuecomment-5112456244">#9</a>.</p>
     <div class="side">
@@ -255,18 +257,18 @@
     </div>
     <div class="clips">
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/DHEKKJsm1CE?rel=0&amp;playsinline=1" title="Running standardized quantitative analysis in DTSA-II (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/DHEKKJsm1CE?rel=0&amp;playsinline=1" title="Running standardized quantitative analysis in DTSA-II (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><b>The quantification as first run, 16 Nov 2026.</b> The recording the review was based on (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930725522">#35</a>).</figcaption>
       </figure>
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/c-_GZN0vRU8?rel=0&amp;playsinline=1" title="DTSA-II sobol sample quantification (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/c-_GZN0vRU8?rel=0&amp;playsinline=1" title="DTSA-II sobol sample quantification (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><b>The six runs quantified, 18 Nov 2026,</b> posted with the corrected results (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968629581">#35</a>).</figcaption>
       </figure>
     </div>
     <div class="prose lead">
       <details class="more">
         <summary>The six Sobol runs, and what dead time did to them</summary>
-        <div class="tablewrap">
+        <div class="tablewrap" tabindex="0" role="region" aria-label="The six Sobol runs">
           <table class="data">
             <thead><tr><th scope="col">Run</th><th scope="col">kV</th><th scope="col">Current (nA)</th><th scope="col">Standards' dead time</th><th scope="col">Sum of mass fractions</th><th scope="col">Mg (wt%, normalized)</th></tr></thead>
             <tbody>
@@ -310,7 +312,7 @@
       <p>The advice for the next powder lots, in CALIBER's terms: polish cross-sections for quantification and keep loose powder for particle shape; use 20&nbsp;kV and 1.3 to 2.0&nbsp;nA, for 20 to 30% dead time, with 100 to 200&nbsp;s of live time at 10 or more spots per lot; and send the feedstock and each lot for ICP-OES as the reference.</p>
       <details class="more">
         <summary>The numbers, and the peak checks</summary>
-        <div class="tablewrap">
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Bronze powder results">
           <table class="data">
             <thead><tr><th scope="col">wt%, metals only</th><th scope="col">Al</th><th scope="col">Fe</th><th scope="col">Ni</th><th scope="col">Mn</th><th scope="col">Cu</th></tr></thead>
             <tbody>
@@ -386,7 +388,7 @@
   <div class="container">
     <h2>Next steps</h2>
     <div class="side">
-      <div class="tablewrap" style="margin-top:0">
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Next steps" style="margin-top:0">
         <table class="status">
           <thead><tr><th scope="col">Step</th><th scope="col">Where it stands</th><th scope="col">Thread</th></tr></thead>
           <tbody>
@@ -413,19 +415,19 @@
     <h2>Videos from the lab</h2>
     <div class="clips">
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/TNEI0Uvtbqg?rel=0&amp;playsinline=1" title="MgO cube splitting fail (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/TNEI0Uvtbqg?rel=0&amp;playsinline=1" title="MgO cube splitting fail (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><span class="kind">Standards</span><br><b>The MgO crystal that wouldn't cleave,</b> 7 Oct 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6048122510">#12</a>).</figcaption>
       </figure>
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/NU8pUEqJcpE?rel=0&amp;playsinline=1" title="Cleaving MgO crystal for EDS standard use (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/NU8pUEqJcpE?rel=0&amp;playsinline=1" title="Cleaving MgO crystal for EDS standard use (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><span class="kind">Standards</span><br><b>The cleave that worked,</b> with a sharper part of the blade, 9 Oct 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6090069989">#12</a>).</figcaption>
       </figure>
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/8SEC-Gz5nK4?rel=0&amp;playsinline=1" title="Cleaning SEM stubs in ultrasonicator (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/8SEC-Gz5nK4?rel=0&amp;playsinline=1" title="Cleaning SEM stubs in ultrasonicator (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><span class="kind">Sample prep</span><br><b>Cleaning SEM stubs in IPA in an ultrasonic bath,</b> 25 Sep 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/pull/6#issuecomment-5839896448">#6</a>).</figcaption>
       </figure>
       <figure>
-        <div class="embed"><iframe src="https://www.youtube.com/embed/VJzVNY3x7Cs?rel=0&amp;playsinline=1" title="Checking for oil in fumehood compressed air (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/VJzVNY3x7Cs?rel=0&amp;playsinline=1" title="Checking for oil in fumehood compressed air (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; compute-pressure; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <figcaption><span class="kind">Sample prep</span><br><b>Checking the fume hood's compressed air for oil</b> before drying stubs with it, 25 Sep 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/pull/6#issuecomment-5839428405">#6</a>).</figcaption>
       </figure>
     </div>
@@ -451,7 +453,7 @@
 <section id="bibtex">
   <div class="container narrow">
     <h2>BibTeX</h2>
-    <pre><code>@misc{caliber2026,
+    <pre tabindex="0" role="region" aria-label="BibTeX entry"><code>@misc{caliber2026,
   title        = {{CALIBER}: Calibrated {SEM/EDS} for New Metal Alloy Powders},
   author       = {Guymon, Ronnie and Zaitzeff, Xavier and Erickson, Gage and
                   Baird, Sterling G.},
@@ -461,6 +463,8 @@
 }</code></pre>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="container">
