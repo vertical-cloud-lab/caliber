@@ -107,7 +107,7 @@ with sync_playwright() as p:
         print(f"\n{width}px: sideways overflow {layout['scroll']} px, overflowing {layout['wide']}, broken images {layout['imgs']},"
               f" centered or justified text {layout['aligned']}, console errors {errors}, failed requests {failed}")
         if width in (390, 1280, 1440):
-            lines = page.evaluate(LINES_JS, [".title", ".tagline", ".teaser .subtitle", ".teaser .credit", ".stat span", ".note", "figcaption b", "h2", "h3"])
+            lines = page.evaluate(LINES_JS, [".title", ".tagline", ".authors", ".teaser .subtitle", ".teaser .credit", ".stat span", ".note", "figcaption b", "h2", "h3"])
             print("  most lines per standalone element:", json.dumps(lines))
             page.add_script_tag(content=AXE)
             res = page.evaluate("""async () => {
