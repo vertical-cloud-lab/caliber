@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CALIBER: calibrated SEM/EDS for new metal alloy powders</title>
+  <meta name="description" content="CALIBER is how BYU's Vertical Cloud Lab chooses SEM/EDS settings for new metal alloy powders and checks the result: Bayesian optimization over beam energy, current and counts, measured standards in DTSA-II, Monte Carlo simulated spectra, and an independent bulk analysis.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CALIBER">
+  <meta property="og:description" content="Calibrated SEM/EDS for new metal alloy powders: which settings to use, and how far to trust the composition. Vertical Cloud Lab, BYU.">
+  <meta property="og:image" content="https://vertical-cloud-lab.github.io/caliber/static/images/nab_spectrum.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --text: #363636;
+      --muted: #4a4a4a;
+      --soft: #6b6b6b;
+      --link: #2466d1;
+      --button: #363636;
+      --light: #f5f5f5;
+      --rule: #e8e8e8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #fff;
+      font-family: "Noto Sans", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    p a, li a, figcaption a, td a, summary a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; text-decoration-color: rgba(36, 102, 209, .4); }
+    p a:hover, li a:hover, figcaption a:hover, td a:hover, summary a:hover { text-decoration-color: currentColor; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+    .narrow { max-width: 820px; }
+
+    /* Title block: the one place that stays centered */
+    .hero { padding: 3.5rem 0 1rem; text-align: center; }
+    .title {
+      font-family: "Google Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 2.4rem; font-weight: 600; line-height: 1.2; margin: 0 auto 1.25rem; max-width: 900px;
+    }
+    .tagline { font-size: 1.3rem; margin: -.4rem auto 1.1rem; max-width: 760px; color: var(--muted); }
+    /* Even line lengths, so a heading or a short standalone line doesn't leave one word alone (ignored where unsupported). */
+    h1, h2, h3, h4, .tagline, .authors, .affiliations, .teaser .subtitle, figcaption b { text-wrap: balance; }
+    p, li, figcaption { text-wrap: pretty; }
+    .authors { font-size: 1.2rem; margin: 0 0 .35rem; }
+    .authors span { display: inline-block; white-space: nowrap; margin: 0 .4rem; }
+    .affiliations { font-size: 1.05rem; color: var(--muted); margin: 0; }
+    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.4rem 0 0; }
+    .button {
+      display: inline-flex; align-items: center; gap: .45em;
+      background: var(--button); color: #fff; border-radius: 9999px;
+      padding: .5em 1.1em; font-size: 1rem; line-height: 1.2;
+    }
+    .button:hover { background: #222; text-decoration: none; }
+    .button svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Teaser */
+    .teaser { padding: 1.5rem 0 0; }
+    .teaser figure { margin: 0; }
+    .teaser img { width: 100%; height: auto; display: block; }
+    .teaser .subtitle { font-size: 1.25rem; margin: 1rem 0 .3rem; max-width: 820px; color: var(--text); }
+    .teaser .credit { font-size: .9rem; color: var(--soft); margin: 0; max-width: 820px; }
+
+    /* Sections */
+    section { padding: 2.5rem 0; }
+    section.light { background: var(--light); }
+    h2 {
+      font-family: "Google Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 2rem; font-weight: 600; text-align: center; margin: 0 0 1.1rem; line-height: 1.25;
+    }
+    h3 { font-size: 1.3rem; font-weight: 600; margin: 2.2rem 0 .6rem; }
+    .prose p { margin: 0 0 1rem; }
+    .prose ul, .prose ol { padding-left: 1.3rem; } .prose li { margin: .3rem 0; }
+    .lead { max-width: 820px; margin: 0 auto; }
+
+    /* Figures */
+    figure { margin: 1.75rem 0; }
+    figure img { width: 100%; height: auto; display: block; }
+    figure.mid { max-width: 820px; margin-left: auto; margin-right: auto; }
+    figure.small { max-width: 480px; }
+    .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 1.5rem; align-items: start; margin: 1.75rem 0; }
+    .side figure { margin: 0; }
+    .clips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 1.5rem; margin: 1.75rem 0; align-items: start; }
+    .clips figure { margin: 0; }
+    figcaption { font-size: .92rem; color: var(--muted); margin-top: .7rem; line-height: 1.5; }
+    figcaption b { color: var(--text); }
+    details { margin-top: .45rem; }
+    details > summary { cursor: pointer; color: var(--link); font-size: .95rem; }
+    details > summary:hover { text-decoration: underline; }
+    /* The longer story behind a section, folded under its short version */
+    details.more { margin: -.2rem 0 1.1rem; }
+    details.more[open] { border-left: 3px solid #d9d9d9; padding-left: .9rem; }
+    details.more[open] > summary { margin-bottom: .5rem; }
+    details.more p, details.more li { font-size: .95rem; }
+
+    /* YouTube: the player itself, loaded when it nears the screen. A press on play lands in
+       YouTube's own frame, so it plays in every browser without relying on autoplay. */
+    .embed { position: relative; width: 100%; padding-top: 56.25%; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--rule); }
+    .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .kind { font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+
+    /* Numbers */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin: 1.5rem 0 .5rem; }
+    .stat { background: var(--light); border-radius: 8px; padding: .8rem .9rem; }
+    .stat b { display: block; font-size: 1.6rem; line-height: 1.2; color: var(--text); font-weight: 600; }
+    .stat span { font-size: .85rem; color: var(--muted); }
+    .note { font-size: .85rem; color: var(--soft); margin: .4rem 0 0; }
+
+    /* Tables */
+    .tablewrap { overflow-x: auto; margin: .8rem 0 .4rem; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+    table.data th, table.data td { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); }
+    table.data th { font-size: .82rem; color: var(--soft); font-weight: 600; }
+    table.data caption { caption-side: bottom; text-align: left; font-size: .85rem; color: var(--soft); padding-top: .5rem; }
+    table.status { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.45; }
+    table.status th, table.status td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+    table.status th { font-size: .82rem; color: var(--soft); font-weight: 600; }
+    table.status td:first-child { width: 30%; font-weight: 600; }
+    table.status td:last-child { white-space: nowrap; }
+    @media (max-width: 640px) {
+      table.status thead { display: none; }
+      table.status tr { display: block; padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+      table.status td, table.status td:first-child { display: block; width: auto; border: 0; padding: .12rem 0; }
+      table.status td:last-child { white-space: normal; font-size: .88rem; }
+    }
+
+    /* References: author-year, hanging indent */
+    ul.refs { list-style: none; padding: 0; margin: .3rem 0 1.1rem; font-size: .9rem; color: var(--muted); }
+    ul.refs li { margin: 0 0 .5rem; padding-left: 1.2rem; text-indent: -1.2rem; }
+    ul.refs .why { color: var(--soft); }
+
+    pre {
+      background: var(--light); padding: 1.1rem 1.4rem; border-radius: 6px; overflow-x: auto;
+      font-size: .85rem; line-height: 1.45; margin: 0;
+    }
+    section.light pre { background: #fff; }
+    footer { padding: 2rem 0 3rem; font-size: .9rem; color: var(--muted); background: var(--light); }
+    footer p { margin: .3rem 0; }
+
+    @media (max-width: 720px) {
+      .hero { padding-top: 2.25rem; }
+      .title { font-size: 1.8rem; }
+      .tagline { font-size: 1.1rem; }
+      .authors { font-size: 1.05rem; }
+      .affiliations { font-size: .95rem; }
+      h2 { font-size: 1.6rem; }
+      .teaser .subtitle { font-size: 1.1rem; }
+      .clips { grid-template-columns: 1fr; }
+      .side { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .button { font-size: .92rem; padding: .45em .95em; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <h1 class="title">CALIBER</h1>
+    <p class="tagline">Calibrated SEM/EDS for new metal alloy powders: which settings to use, and how far to trust the composition</p>
+    <p class="authors"><span>Ronnie Guymon</span> <span>Xavier Zaitzeff</span> <span>Gage Erickson</span> <span>Sterling G. Baird</span></p>
+    <p class="affiliations">Vertical Cloud Lab, Brigham Young University</p>
+
+    <nav class="buttons" aria-label="Links">
+      <a class="button" href="https://github.com/vertical-cloud-lab/caliber">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+        <span>Code and threads</span>
+      </a>
+      <a class="button" href="#alsi10mg">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l3-9 3 5 3-12 3 9 2-3"/></svg>
+        <span>AlSi10Mg</span>
+      </a>
+      <a class="button" href="#bronze">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="8" r="2"/><circle cx="14" cy="16" r="3.5"/></svg>
+        <span>Bronze powder</span>
+      </a>
+      <a class="button" href="#sessions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        <span>Sessions</span>
+      </a>
+      <a class="button" href="#ebsd">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+        <span>EBSD physics</span>
+      </a>
+      <a class="button" href="#next">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+        <span>Next steps</span>
+      </a>
+      <a class="button" href="#videos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>
+        <span>Videos</span>
+      </a>
+      <a class="button" href="#refs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>
+        <span>References</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<section class="teaser">
+  <div class="container">
+    <figure>
+      <a href="static/images/nab_spectrum.png"><img src="static/images/nab_spectrum.png" alt="An EDS spectrum on a log scale from 0 to 10 keV: the measured spectrum of the bronze powder in black, with two simulated spectra in blue (flat bulk) and orange (a beam rastered over a 50 micrometer sphere on carbon). The simulations follow the measured Fe, Ni and Cu K peaks and the Al K peak closely; below 1 keV the measured C, O and Cu L peaks are taller than simulated" width="1022" height="565"></a>
+      <figcaption>
+        <p class="subtitle">The first powder from the lab's atomizer, measured at 20&nbsp;kV, against a Monte&nbsp;Carlo simulation of its nominal composition.</p>
+        <p class="credit">Nickel-aluminum bronze (C63000) powder, 27 Oct 2026. Simulated in NIST's DTSA-II as flat bulk and as a beam rastered over a 50&nbsp;&micro;m sphere on carbon (<a href="https://github.com/vertical-cloud-lab/caliber/issues/27">#27</a>).</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="container narrow">
+    <h2>Overview</h2>
+    <div class="prose">
+      <p>A new alloy is only as well known as its measured composition. SEM with energy-dispersive X-ray spectroscopy (EDS) gives one in minutes, but the answer depends on the beam energy, the beam current and how long the detector counts, as well as on the standards and on how the sample was prepared. On the lab's AlSi10Mg, the microscope's standardless software reported about 1.5&nbsp;wt% Mg, where the alloy's specification allows 0.20 to 0.45&nbsp;wt% (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6929087563">#35</a>).</p>
+      <p>CALIBER is how the lab chooses those settings for each new alloy powder it makes, and how it checks the result. Bayesian optimization proposes the next beam energy, current and number of counts. Each run is quantified against measured standards in NIST's DTSA-II, compared with simulated spectra, and scored against an independent bulk analysis. The goal is a set of settings to trust for an alloy nobody has measured yet (<a href="https://github.com/vertical-cloud-lab/caliber/issues/39">#39</a>).</p>
+      <p>The work happens in the open. Ronnie Guymon runs the microscope sessions and asks an AI agent (Claude Code, with Edison Scientific for the literature) about each step in this repo's issues and pull requests. Numbers like <a href="https://github.com/vertical-cloud-lab/caliber/issues/35">#35</a> on this page link to those threads. From July to early December 2026, 163 agent sessions ran in them; Ronnie started 139. The powders come from the lab's <a href="https://github.com/vertical-cloud-lab/digital-alloy-lab">Digital Alloy Lab</a>, which makes and prints new aluminum alloys.</p>
+      <p>Where it stands in December 2026: against measured standards, AlSi10Mg's Mg comes out at 0.35&nbsp;wt% at 5&nbsp;kV, inside its specification, and the first atomized bronze powder falls inside its alloy limits at 20&nbsp;kV. Six Sobol-sampled settings and a dozen chosen by the optimizer have been measured. The independent bulk analysis is not in yet, so the optimizer still scores each run against the middle of the specification.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>0.35&nbsp;wt%</b><span>Mg in AlSi10Mg at 5&nbsp;kV against measured standards; the specification is 0.20 to 0.45</span></div>
+      <div class="stat"><b>4 of 4</b><span>alloying elements of the first bronze powder inside the C63000 limits at 20&nbsp;kV</span></div>
+      <div class="stat"><b>17</b><span>AlSi10Mg spectra at settings from Sobol sampling and Bayesian optimization</span></div>
+      <div class="stat"><b>98</b><span>EMsoft programs compiled from source and run on a CPU-only runner</span></div>
+    </div>
+    <p class="note">Sources: AlSi10Mg in <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968567275">#35</a>, the bronze in <a href="https://github.com/vertical-cloud-lab/caliber/pull/28">#28</a>, the optimizer runs in <a href="https://github.com/vertical-cloud-lab/caliber/pull/24">#24</a> and <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7362460908">#35</a>, and EMsoft in <a href="https://github.com/vertical-cloud-lab/caliber/issues/9#issuecomment-5112456244">#9</a>.</p>
+    <div class="side">
+      <div class="prose">
+        <p style="margin-top:0">The plan was set on a whiteboard in September 2026. EDS gets one objective: make the measured composition match the bulk analysis, (EDX&nbsp;&minus;&nbsp;ICP-MS)&sup2;, by changing the beam energy, the acquisition time and the beam current, starting from Sobol samples that spread the first runs over that space.</p>
+        <p>Xavier Zaitzeff turned it into a script (<a href="https://github.com/vertical-cloud-lab/caliber/pull/24">#24</a>). It uses Ax and BoTorch to trade composition error against acquisition time: beam energy from 5 to 25&nbsp;kV, current from 0.1 to 6.4&nbsp;nA, and 1 to 16 million counts. At the microscope it prints the next settings, asks for the count rate and dead time, and returns the live time to set.</p>
+      </div>
+      <figure>
+        <a href="static/images/outline.jpg"><img src="static/images/outline.jpg" alt="Green marker on a whiteboard: EDX, minimize objective (EDX minus ICPMS) squared; parameters: beam energy or voltage 5, 10, 15, 20; acquisition time 1 minute to 30; beam current, with a question mark; run tests on other alloys; 16 Sobol samples" loading="lazy" width="1127" height="980"></a>
+        <figcaption><b>The plan, 7 Sep 2026.</b> Ronnie and Xavier's whiteboard (<a href="https://github.com/vertical-cloud-lab/caliber/commit/46140a4">46140a4</a>).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="alsi10mg" class="light">
+  <div class="container">
+    <h2>AlSi10Mg against measured standards</h2>
+    <div class="prose lead">
+      <p>AlSi10Mg is a common alloy for laser powder bed fusion and the lab's first test case. Its Mg is the hard part: at 0.20 to 0.45&nbsp;wt%, the Mg K&alpha; peak is less than 1% the size of the Al K&alpha; peak 230&nbsp;eV away.</p>
+      <p>In November, Ronnie and Xavier measured pure Al, Si and MgO standards at 5 to 25&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6803490926">#12</a>), then a printed, polished AlSi10Mg sample at six settings from the optimizer's Sobol step. Ronnie quantified them in DTSA-II and recorded how he did it. An agent review of the recording and the report found two problems (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930731960">#35</a>). DTSA-II had filled in the MgO standard as pure Mg, which made Mg 1.8 to 2.8 times too high, and the 10 to 25&nbsp;kV standards had been collected at 60 to 99% dead time. With MgO entered as MgO, the 5&nbsp;kV run gives 0.35&nbsp;wt% Mg.</p>
+    </div>
+    <div class="clips">
+      <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/DHEKKJsm1CE?rel=0&amp;playsinline=1" title="Running standardized quantitative analysis in DTSA-II (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><b>The quantification as first run, 16 Nov 2026.</b> The recording the review was based on (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930725522">#35</a>).</figcaption>
+      </figure>
+      <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/c-_GZN0vRU8?rel=0&amp;playsinline=1" title="DTSA-II sobol sample quantification (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><b>The six runs quantified, 18 Nov 2026,</b> posted with the corrected results (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968629581">#35</a>).</figcaption>
+      </figure>
+    </div>
+    <div class="prose lead">
+      <details class="more">
+        <summary>The six Sobol runs, and what dead time did to them</summary>
+        <div class="tablewrap">
+          <table class="data">
+            <thead><tr><th scope="col">Run</th><th scope="col">kV</th><th scope="col">Current (nA)</th><th scope="col">Standards' dead time</th><th scope="col">Sum of mass fractions</th><th scope="col">Mg (wt%, normalized)</th></tr></thead>
+            <tbody>
+              <tr><td>Sobol 1</td><td>5</td><td>6.04</td><td>25 to 32%</td><td>1.033</td><td><b>0.35</b></td></tr>
+              <tr><td>Sobol 3</td><td>10</td><td>0.753</td><td>60 to 67%</td><td>1.167</td><td>0.26</td></tr>
+              <tr><td>Sobol 5</td><td>15</td><td>1.01</td><td>79 to 92%</td><td>1.154</td><td>0.11</td></tr>
+              <tr><td>Sobol 2</td><td>20</td><td>0.232</td><td>81 to 96%</td><td>1.233</td><td>0.07</td></tr>
+              <tr><td>Sobol 4</td><td>25</td><td>3.70</td><td>86 to 99%</td><td>1.135</td><td>0.00</td></tr>
+              <tr><td>Sobol 6</td><td>25</td><td>0.502</td><td>86 to 99%</td><td>1.342</td><td>0.00</td></tr>
+            </tbody>
+            <caption>DTSA-II with MgO entered as MgO. Mg and sums from Ronnie's results (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968567275">#35</a>); currents and the standards' dead times from the review (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6930731960">#35</a>).</caption>
+          </table>
+        </div>
+        <p>Only the 5&nbsp;kV run sums to about 1, and only its standards were collected at a moderate dead time. At higher dead time the standards record too few counts per nA&middot;s, so the Al k-ratio comes out above 1, which is impossible for an alloy that is 90% Al, and the Mg fit drifts toward zero. A second tool agrees: NeXL, Nicholas Ritchie's Julia code, gives the same Al and Si as DTSA-II on these six runs and 0.38&nbsp;wt% Mg at 5&nbsp;kV, but disagrees on Mg above 10&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/issues/40#issuecomment-7361196133">#40</a>).</p>
+        <p>The optimizer's next twelve trials, on 18 and 20 Nov, added two lessons (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7294239444">#35</a>). Trials 6 and 8 to 14 were recorded with a 0.96&nbsp;&micro;s amplifier time while the standards used 7.68&nbsp;&micro;s, so their peaks were wider than the standards' and the fit moved Al and Mg in opposite directions. And two trials had the Mg standard set back to pure Mg.</p>
+      </details>
+      <p>One more count-rate effect showed up as a small peak just under 3&nbsp;keV, which looked like argon trapped in pores. Fits in 32 spectra showed it is two Al K&alpha; photons counted as one, a sum peak. Its size follows the count rate alone, about 1.1% of Al K&alpha; per 100,000 counts per second, whatever the beam energy or the sample (<a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7294211392">#35</a>).</p>
+    </div>
+    <figure>
+      <a href="static/images/sum_peak.png"><img src="static/images/sum_peak.png" alt="Left: three AlSi10Mg spectra at 25 kV between 2.6 and 3.5 keV; the peak near 2.97 keV is barely visible at 7 thousand counts per second, small at 32 thousand and large at 238 thousand. Markers show Ar K alpha at 2.957 keV and twice Al K alpha at 2.973 keV. Right: the peak at twice each parent line's energy, as a percent of the parent line, against count rate for AlSi10Mg and the Al, Si and MgO standards; all points fall on one rising line, reaching about 3.5% near 250 thousand counts per second" loading="lazy" width="1800" height="690"></a>
+      <figcaption><b>The peak under 3&nbsp;keV grows with count rate, not with beam energy or sample.</b> Left: the same AlSi10Mg at 25&nbsp;kV at three count rates. Right: the peak at twice each parent line's energy in all 32 spectra, from AlSi10Mg and the Al, Si and MgO standards (<a href="https://github.com/vertical-cloud-lab/caliber/blob/da8e3ac/analysis/2026-11-30-alsi10mg-3kev-peak/sum_peak.py">sum_peak.py</a>).</figcaption>
+    </figure>
+    <div class="prose lead">
+      <p>For CALIBER these results set the first rules of the search. Keep the count rate low enough for about 10% dead time when a trace element matters (<a class="ref" href="https://doi.org/10.1007/s10853-014-8685-2">Newbury and Ritchie 2015</a>). Use the same amplifier time for standards and samples. And check that the mass fractions sum to about 1 before a run counts.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bronze">
+  <div class="container">
+    <h2>The first atomized bronze, against simulated spectra</h2>
+    <div class="prose lead">
+      <p>On 27 Oct 2026 the lab's ultrasonic atomizer made its first nickel-aluminum bronze powder (UNS C63000, nominally 82Cu-10Al-5Ni-3Fe, as spheres of about 30 to 180&nbsp;&micro;m), and EDS spectra of the loose powder were taken at 10, 15 and 20&nbsp;kV. An agent quantified them in DTSA-II with simulated standards, and simulated the nominal alloy with DTSA-II's Monte Carlo, both as a flat sample and as 50&nbsp;&micro;m spheres on carbon (<a href="https://github.com/vertical-cloud-lab/caliber/issues/27#issuecomment-6460513286">#27</a>, <a href="https://github.com/vertical-cloud-lab/caliber/pull/28">#28</a>).</p>
+      <p>At 20&nbsp;kV, the measured Al, Fe, Ni and Mn all fall inside the C63000 limits, and no tungsten from the atomizer's plate shows up. The K lines match the simulation (top of the page). At lower beam energy Al reads low, down to 6.0&nbsp;wt% at 10&nbsp;kV: the beam scanned loose spheres on carbon tape, and their shadowed, tilted surfaces absorb the soft Al X-rays. The simulated raster over a sphere shows the same trend.</p>
+    </div>
+    <figure>
+      <a href="static/images/nab_wt.png"><img src="static/images/nab_wt.png" alt="Five small panels of wt% for Al, Fe, Ni, Cu and Mn. Grey bands mark the C63000 limits and dashed lines the nominal values. Blue points with error bars are DTSA-II results at 10, 15 and 20 kV; orange points are a second fit that used the Monte Carlo spectrum as the standard. Al rises from 6.0 at 10 kV to 9.2 at 20 kV; Fe, Ni and Mn sit inside their bands at 15 and 20 kV" loading="lazy" width="1690" height="521"></a>
+      <figcaption><b>Measured against the alloy's limits.</b> DTSA-II with simulated standards at 10, 15 and 20&nbsp;kV (blue, 1&sigma;), and an exspy fit that used the Monte Carlo spectrum as its standard (orange). Grey bands: the C63000 limits. Al drops at low kV because the beam scanned loose spheres (<a href="https://github.com/vertical-cloud-lab/caliber/blob/33f00bd/analysis/2026-10-28-nab-c63000-eds/README.md">README</a>).</figcaption>
+    </figure>
+    <div class="prose lead">
+      <p>The advice for the next powder lots, in CALIBER's terms: polish cross-sections for quantification and keep loose powder for particle shape; use 20&nbsp;kV and 1.3 to 2.0&nbsp;nA, for 20 to 30% dead time, with 100 to 200&nbsp;s of live time at 10 or more spots per lot; and send the feedstock and each lot for ICP-OES as the reference.</p>
+      <details class="more">
+        <summary>The numbers, and the peak checks</summary>
+        <div class="tablewrap">
+          <table class="data">
+            <thead><tr><th scope="col">wt%, metals only</th><th scope="col">Al</th><th scope="col">Fe</th><th scope="col">Ni</th><th scope="col">Mn</th><th scope="col">Cu</th></tr></thead>
+            <tbody>
+              <tr><td>C63000 limits</td><td>9.0-11.0</td><td>2.0-4.0</td><td>4.0-5.5</td><td>&le;1.5</td><td>balance</td></tr>
+              <tr><td>Measured, 20&nbsp;kV</td><td><b>9.2 &plusmn; 2.4</b></td><td><b>3.42 &plusmn; 0.11</b></td><td><b>5.33 &plusmn; 0.17</b></td><td><b>0.14 &plusmn; 0.03</b></td><td><b>81.9 &plusmn; 2.2</b></td></tr>
+              <tr><td>Measured, 15&nbsp;kV</td><td>8.2 &plusmn; 1.5</td><td>3.33 &plusmn; 0.08</td><td>5.10 &plusmn; 0.13</td><td>0.08 &plusmn; 0.04</td><td>83.3 &plusmn; 1.4</td></tr>
+              <tr><td>Measured, 10&nbsp;kV</td><td>6.0 &plusmn; 0.7</td><td>2.77 &plusmn; 0.13</td><td>4.43 &plusmn; 0.33</td><td>not detected</td><td>86.8 &plusmn; 0.7</td></tr>
+              <tr><td>Simulated flat bulk, 20&nbsp;kV, quantified the same way</td><td>10.03</td><td>2.91</td><td>4.97</td><td></td><td>82.1</td></tr>
+            </tbody>
+            <caption>DTSA-II with simulated standards, normalized, &plusmn;1&sigma; (<a href="https://github.com/vertical-cloud-lab/caliber/issues/27#issuecomment-6460513286">#27</a>). The simulation's input was the nominal 10 Al, 3 Fe, 5 Ni, 82 Cu.</caption>
+          </table>
+        </div>
+        <ul>
+          <li><b>No tungsten.</b> W M&alpha; fits to zero, under about 0.2&nbsp;wt%, and W L&beta;1 at 9.67&nbsp;keV is absent.</li>
+          <li><b>The bump beside Al K is a pile-up peak,</b> two Cu L-region photons at 1.82&nbsp;keV; it grows with the square of the count rate. Cu K&alpha; + Cu K&alpha; shows at 16.1&nbsp;keV too.</li>
+          <li><b>Counting statistics are not the limit.</b> The 24&nbsp;s spectrum at 20&nbsp;kV already gives Fe &plusmn;0.04, Ni &plusmn;0.07 and Al &plusmn;0.09&nbsp;wt% from counts alone. Getting Al to &plusmn;1&nbsp;wt% needs measured standards on a flat sample.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="sessions" class="light">
+  <div class="container">
+    <h2>Learning EDS in the open</h2>
+    <div class="prose lead">
+      <p>CALIBER began as questions. In July 2026 Ronnie asked the agent how EDS, EBSD and SEM settings get chosen in the first place (<a href="https://github.com/vertical-cloud-lab/caliber/issues/1">#1</a>, <a href="https://github.com/vertical-cloud-lab/caliber/issues/2">#2</a>, <a href="https://github.com/vertical-cloud-lab/caliber/issues/3">#3</a>). He then took the EDS settings one at a time, each in its own pull request: beam energy (<a href="https://github.com/vertical-cloud-lab/caliber/pull/11">#11</a>), counts and acquisition time (<a href="https://github.com/vertical-cloud-lab/caliber/pull/13">#13</a>) and beam current (<a href="https://github.com/vertical-cloud-lab/caliber/pull/15">#15</a>).</p>
+      <p>The beam-energy thread, #11, holds 35 sessions from August and September. It moved the project from eXSpy to DTSA-II, because eXSpy has no matrix correction for bulk SEM samples. It worked through the absorption correction, and the production depth and attenuation length that decide which beam energy suits which line. And it chose the standards (a 99.99% Al pellet, a polished Si wafer and an MgO crystal) and measuring the beam current with a Faraday cup. Ronnie checked the agent along the way, for example asking whether papers 20 or more years old still held up (<a href="https://github.com/vertical-cloud-lab/caliber/pull/11#issuecomment-5441794888">#11</a>).</p>
+    </div>
+    <figure class="mid">
+      <a href="static/images/pr11_fit.png"><img src="static/images/pr11_fit.png" alt="An AlSi10Mg EDS spectrum at 5 kV from 0.1 to 2.5 keV on a log scale, with a model fit in blue and the background as a dashed green line. Peaks are labeled C, O, Mg, Al and Si; the Mg K alpha peak is shaded orange and is small beside the Al peak" loading="lazy" width="1350" height="750"></a>
+      <figcaption><b>Ronnie's spectrum from 19 Aug 2026, fitted.</b> AlSi10Mg at 5&nbsp;kV, fitted with eXSpy; the Mg K&alpha; peak (orange) sits beside the much larger Al peak. A fit gives peak areas, not a composition: that still needs a matrix correction (<a href="https://github.com/vertical-cloud-lab/caliber/pull/11">#11</a>).</figcaption>
+    </figure>
+    <figure>
+      <a href="static/images/voltage_lines.png"><img src="static/images/voltage_lines.png" alt="Three panels against beam energy from 5 to 20 kV for the O, Mg, Al, Si and Fe K alpha lines in AlSi10Mg: the fraction of X-rays that escape falls with beam energy; the ratio of production depth to attenuation length rises past 1 for O and Si at 10 kV; the overvoltage rises with beam energy and Fe K alpha needs at least 10 kV" loading="lazy" width="1720" height="583"></a>
+      <figcaption><b>What each beam energy does to each line,</b> worked out before the 5 to 20&nbsp;kV series: how many X-rays escape, how deep they are made against how far they travel, and the overvoltage (<a href="https://github.com/vertical-cloud-lab/caliber/pull/13">#13</a>).</figcaption>
+    </figure>
+    <div class="prose lead">
+      <details class="more">
+        <summary>More that came out of the sessions</summary>
+        <ul>
+          <li>The first report's 2% Mg was a fraction of map pixels, not a mass fraction; the vendor's own quantification said 0.94&nbsp;wt% (<a href="https://github.com/vertical-cloud-lab/caliber/issues/1#issuecomment-5359231847">#1</a>).</li>
+          <li>DTSA-II runs from scripts without a display, so an optimizer can call it (<a href="https://github.com/vertical-cloud-lab/caliber/issues/1#issuecomment-5629977539">#1</a>, <a href="https://github.com/vertical-cloud-lab/caliber/issues/27">#27</a>).</li>
+          <li>A baseline of 1 million counts per spectrum, agreed with the microscopy facility's staff (<a href="https://github.com/vertical-cloud-lab/caliber/pull/13#issuecomment-5609952233">#13</a>).</li>
+          <li>The beam current, measured with the Faraday cup, goes into each standard's <code>.msa</code> file, where DTSA-II reads it (<a href="https://github.com/vertical-cloud-lab/caliber/pull/20#issuecomment-6931108247">#20</a>).</li>
+          <li>Polished samples are cleaned and kept under vacuum, since oxide and carbon show up at 5&nbsp;kV (<a href="https://github.com/vertical-cloud-lab/caliber/pull/6">#6</a>, <a href="https://github.com/vertical-cloud-lab/caliber/issues/16">#16</a>).</li>
+          <li>Every parameter idea so far, sorted by beam energy, acquisition time and beam current, and marked as Ronnie's or the agent's, is in <a href="https://github.com/vertical-cloud-lab/caliber/blob/7c47108/docs/eds_parameter_ideas.pdf">one PDF</a> (<a href="https://github.com/vertical-cloud-lab/caliber/issues/1#issuecomment-5691270556">#1</a>).</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="ebsd">
+  <div class="container">
+    <h2>EBSD physics, compiled from source</h2>
+    <div class="prose lead">
+      <p>CALIBER covers EBSD as well, where the settings decide how many patterns can be indexed. In July Ronnie and the agent indexed one of the lab's AlSi10Mg maps with kikuchipy, including dictionary indexing, which matches each pattern against simulated ones (<a href="https://github.com/vertical-cloud-lab/caliber/pull/8">#8</a>). That needs a dynamical master pattern for each phase. Only EMsoft computes those, from Fortran source, so the lab had been downloading precomputed ones.</p>
+      <p>On 29 Jul 2026 an agent built EMsoft 5 (98 programs) and EMsoftOO 6 (108 programs) on a CPU-only GitHub runner, patched both to run their OpenCL code on the CPU, and ran the whole chain for Ni: a Monte Carlo of 2 million electrons, then the dynamical Bloch-wave master pattern (<a href="https://github.com/vertical-cloud-lab/caliber/issues/9#issuecomment-5112456244">#9</a>). A new alloy phase can now get its own master pattern here.</p>
+    </div>
+    <figure>
+      <a href="static/images/emsoft_ni.jpg"><img src="static/images/emsoft_ni.jpg" alt="Left: a circular Ni EBSD master pattern with sharp crossing bands and bright zone axes in cubic symmetry. Middle: the Monte Carlo map of backscattered electrons, brightest near the top. Right: the backscattered electron energy spectrum, rising to a peak at 19 keV" loading="lazy" width="1639" height="538"></a>
+      <figcaption><b>Dynamical EBSD physics, run on a CPU.</b> Left: the Ni master pattern (Bloch-wave, 10 to 20&nbsp;keV). Middle and right: the Monte Carlo backscattered electrons at 20&nbsp;keV and 70&deg; tilt, and their energies (<a href="https://github.com/vertical-cloud-lab/caliber/blob/00284ac/outputs/emsoft-run/README.md">00284ac</a>).</figcaption>
+    </figure>
+    <figure>
+      <a href="static/images/kin_vs_dyn.jpg"><img src="static/images/kin_vs_dyn.jpg" alt="Four grey panels for aluminum: the dynamical master pattern from EMsoft with fine band detail; the kinematical master pattern from pure Python with bright spots and few bands; and both projected onto the detector for the same orientation, where the dynamical one shows sharper bands" loading="lazy" width="1800" height="496"></a>
+      <figcaption><b>Why dynamical matters.</b> Al master patterns from EMsoft (dynamical) and from kikuchipy in pure Python (kinematical, 1&nbsp;s), then both projected onto the detector for the same orientation. Kinematical gets band positions right but not intensities (<a href="https://github.com/vertical-cloud-lab/caliber/blob/b48b27b/scripts/master_pattern_python_test.py">b48b27b</a>).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="next" class="light">
+  <div class="container">
+    <h2>Next steps</h2>
+    <div class="side">
+      <div class="tablewrap" style="margin-top:0">
+        <table class="status">
+          <thead><tr><th scope="col">Step</th><th scope="col">Where it stands</th><th scope="col">Thread</th></tr></thead>
+          <tbody>
+            <tr><td>A bulk reference for AlSi10Mg</td><td>ICP-MS needs HF digestion, which BYU can't do; spark-OES or ICP-OES with an aluminum method are the options being priced.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-7240596667">#12</a></td></tr>
+            <tr><td>Standards at a lower count rate</td><td>Re-collect the 10 to 25&nbsp;kV standards near 10% dead time, at the amplifier time the samples use.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/35">#35</a></td></tr>
+            <tr><td>Samples kept under vacuum</td><td>A pumped desiccator held for over two weeks in September, but had lost its vacuum by 2 Dec. Check it once or twice a week.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/16#issuecomment-7361595003">#16</a></td></tr>
+            <tr><td>Stripping the C and O peaks</td><td>How removing them in DTSA-II changes the Mg, Al and Si results.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/41">#41</a></td></tr>
+            <tr><td>A second quantification tool</td><td>NeXL can be called from Python, so the optimizer could quantify each run itself.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/40">#40</a></td></tr>
+            <tr><td>From optimizer to recommender</td><td>Ask for settings for a new alloy, compare them with what tested best, then try them on the bronze.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/39">#39</a></td></tr>
+            <tr><td>Storing loaded stubs</td><td>Which samples need vacuum, and which can share a box; a printable 19-stub insert is drafted.</td><td><a href="https://github.com/vertical-cloud-lab/caliber/issues/22">#22</a>, <a href="https://github.com/vertical-cloud-lab/caliber/pull/17">#17</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+        <a href="static/images/vacuum_pump.jpg"><img src="static/images/vacuum_pump.jpg" alt="A small grey rotary vane vacuum pump with a red valve handle and brass fittings on a dark bench, with a vacuum gauge beside it and a gauge with clear tubing in front" loading="lazy" width="651" height="790"></a>
+        <figcaption><b>The pump that evacuates the sample desiccator,</b> 14 Sep 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/issues/16#issuecomment-5670848233">#16</a>).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="videos">
+  <div class="container">
+    <h2>Videos from the lab</h2>
+    <div class="clips">
+      <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/TNEI0Uvtbqg?rel=0&amp;playsinline=1" title="MgO cube splitting fail (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><span class="kind">Standards</span><br><b>The MgO crystal that wouldn't cleave,</b> 7 Oct 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6048122510">#12</a>).</figcaption>
+      </figure>
+      <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/NU8pUEqJcpE?rel=0&amp;playsinline=1" title="Cleaving MgO crystal for EDS standard use (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><span class="kind">Standards</span><br><b>The cleave that worked,</b> with a sharper part of the blade, 9 Oct 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/issues/12#issuecomment-6090069989">#12</a>).</figcaption>
+      </figure>
+      <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/8SEC-Gz5nK4?rel=0&amp;playsinline=1" title="Cleaning SEM stubs in ultrasonicator (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><span class="kind">Sample prep</span><br><b>Cleaning SEM stubs in IPA in an ultrasonic bath,</b> 25 Sep 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/pull/6#issuecomment-5839896448">#6</a>).</figcaption>
+      </figure>
+      <figure>
+        <div class="embed"><iframe src="https://www.youtube.com/embed/VJzVNY3x7Cs?rel=0&amp;playsinline=1" title="Checking for oil in fumehood compressed air (YouTube)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <figcaption><span class="kind">Sample prep</span><br><b>Checking the fume hood's compressed air for oil</b> before drying stubs with it, 25 Sep 2026 (<a href="https://github.com/vertical-cloud-lab/caliber/pull/6#issuecomment-5839428405">#6</a>).</figcaption>
+      </figure>
+    </div>
+    <p class="note">The two DTSA-II recordings are in the <a href="#alsi10mg">AlSi10Mg section</a>.</p>
+  </div>
+</section>
+
+<section id="refs" class="light">
+  <div class="container narrow">
+    <h2>References</h2>
+    <ul class="refs">
+      <li>Newbury, D. E. (1998). Standardless quantitative electron-excited X-ray microanalysis by energy-dispersive spectrometry: what is its proper role? <i>Microscopy and Microanalysis</i> 4, 585-597. <a href="https://doi.org/10.1017/S1431927698980564">doi:10.1017/S1431927698980564</a> <span class="why">Why the project measures its own standards.</span></li>
+      <li>Newbury, D. E. (2009). Mistakes encountered during automatic peak identification of minor and trace constituents in electron-excited energy dispersive X-ray microanalysis. <i>Scanning</i> 31, 91-101. <a href="https://doi.org/10.1002/sca.20151">doi:10.1002/sca.20151</a> <span class="why">An Al sum peak read as silver.</span></li>
+      <li>Newbury, D. E., and Ritchie, N. W. M. (2015). Performing elemental microanalysis with high accuracy and high precision by scanning electron microscopy/silicon drift detector energy-dispersive X-ray spectrometry (SEM/SDD-EDS). <i>Journal of Materials Science</i> 50, 493-518. <a href="https://doi.org/10.1007/s10853-014-8685-2">doi:10.1007/s10853-014-8685-2</a> <span class="why">Dead time of about 10% for trace elements.</span></li>
+      <li>Ritchie, N. W. M. (2009). Spectrum simulation in DTSA-II. <i>Microscopy and Microanalysis</i> 15, 454-468. <a href="https://doi.org/10.1017/S1431927609990407">doi:10.1017/S1431927609990407</a> <span class="why">The simulated spectra used here.</span></li>
+      <li>Kanaya, K., and Okayama, S. (1972). Penetration and energy-loss theory of electrons in solid targets. <i>Journal of Physics D: Applied Physics</i> 5, 43-58. <a href="https://doi.org/10.1088/0022-3727/5/1/308">doi:10.1088/0022-3727/5/1/308</a> <span class="why">The electron range behind the beam-energy choice.</span></li>
+      <li>Callahan, P. G., and De Graef, M. (2013). Dynamical electron backscatter diffraction patterns. Part I: Pattern simulations. <i>Microscopy and Microanalysis</i> 19, 1255-1265. <a href="https://doi.org/10.1017/S1431927613001840">doi:10.1017/S1431927613001840</a> <span class="why">The master patterns EMsoft computes.</span></li>
+    </ul>
+    <p class="note">Software: <a href="https://github.com/usnistgov/DTSA-II">DTSA-II</a> and <a href="https://github.com/usnistgov/NeXLSpectrum.jl">NeXL</a> (NIST), <a href="https://github.com/EMsoft-org/EMsoft">EMsoft</a>, <a href="https://kikuchipy.org">kikuchipy</a>, <a href="https://hyperspy.org/exspy/">eXSpy</a>, and <a href="https://ax.dev">Ax</a> with <a href="https://botorch.org">BoTorch</a>. Sibling pages: the <a href="https://vertical-cloud-lab.github.io/powder-doser/">powder doser</a>, <a href="https://vertical-cloud-lab.github.io/robot-arms/">robot arms</a> and <a href="https://vertical-cloud-lab.github.io/tensegrity-optimization/">tensegrity optimization</a>.</p>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="container narrow">
+    <h2>BibTeX</h2>
+    <pre><code>@misc{caliber2026,
+  title        = {{CALIBER}: Calibrated {SEM/EDS} for New Metal Alloy Powders},
+  author       = {Guymon, Ronnie and Zaitzeff, Xavier and Erickson, Gage and
+                  Baird, Sterling G.},
+  year         = {2026},
+  howpublished = {\url{https://github.com/vertical-cloud-lab/caliber}},
+  note         = {Brigham Young University}
+}</code></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Vertical Cloud Lab &middot; Brigham Young University</p>
+    <p>Page layout after the <a href="https://nerfies.github.io/">Nerfies</a> project page. Like most of the work on it, this page was put together by an agent working in the open (<a href="https://github.com/vertical-cloud-lab/caliber/issues/42">#42</a>). Every figure is from this repo or its public threads; <a href="https://github.com/vertical-cloud-lab/caliber/blob/main/docs/static/SOURCES.md">SOURCES.md</a> lists them and <a href="https://github.com/vertical-cloud-lab/caliber/blob/main/docs/static/make_media.py">make_media.py</a> rebuilds them. Dates are in UTC, as in the threads.</p>
+  </div>
+</footer>
+
+</body>
+</html>
