@@ -272,6 +272,24 @@ GH_TOKEN=$GH_READ_PAT_STAGING gh api "repos/sgbaird/agent-staging/contents/<path
 - Never echo the token or save it in a remote or a commit. If it is unset or returns
   401/403/404, say so and stop; don't rebuild the content some other way.
 
+## MongoDB (`MONGODB_URI`, `MONGODB_DATABASE`)
+
+`@claude` runs get `MONGODB_URI` and `MONGODB_DATABASE` (`caliber`): a database user with
+readWrite on the `caliber` database only, on the lab's free Atlas cluster `alloy` (org
+"Vertical Cloud Lab @ BYU", project `byu-vcl`). Other databases refuse it. Connect with
+`pymongo.MongoClient(os.environ["MONGODB_URI"])[os.environ["MONGODB_DATABASE"]]`, and never
+print the URI. The database appears on the first write.
+
+- **Records, not files.** Write one document per SEM/EDS acquisition: the sample and powder, the settings (beam energy, beam current, acquisition and process time, working distance), dead time, the quantification result and its uncertainty, the date, who ran it (as "lab member" or a GitHub handle, never a full name) and the git commit of the script that produced it. Sobol or optimizer batches get a `campaign` field so a whole campaign is one query.
+- **Big files live elsewhere, and the record links to them.** Images, spectra and raw logs go
+  in a lab-owned OneDrive or Box folder with a public "anyone with the link" share link that
+  doesn't expire (open it signed out to check), videos go to YouTube, and large datasets to a
+  public Hugging Face dataset under `byu-vcl`. The cluster is the free tier: 512 MB, shared
+  with the lab's other databases.
+- **Everything here becomes public.** byu-vcl's weekly backup publishes every database on the
+  cluster to a public Zenodo record with permanent DOIs. Store nothing private: no personal
+  data, no credentials, no free text that names people.
+
 ## Zenodo
 
 `ZENODO_API_TOKEN` and `ZENODO_SANDBOX_API_TOKEN` can upload *and* publish; `ZENODO_BASE_URL` and `ZENODO_SANDBOX_BASE_URL` end in `/api`. Publishing mints a permanent DOI that only Zenodo support can remove, so test on the sandbox and publish only when asked. `zenodo_client`'s `ensure_zenodo` reads both tokens from env as named: [example](https://github.com/sparks-baird/matsci-opt-benchmarks/blob/c58cd80/notebooks/crabnet_hyperparameter/1.3-sgb-zenodo-upload.ipynb).
