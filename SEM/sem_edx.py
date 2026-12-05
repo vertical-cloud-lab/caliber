@@ -2,7 +2,8 @@ import numpy as np
 from ax.service.ax_client import AxClient, ObjectiveProperties
 from ax.modelbridge.factory import Models
 from ax.modelbridge.generation_strategy import GenerationStep, GenerationStrategy
-from botorch.acquisition.multi_objective import qLogNoisyExpectedHypervolumeImprovement
+from botorch.acquisition import qLogNoisyExpectedImprovement
+from ax.service.utils.instantiation import FixedFeatures
 import pandas as pd
 import os
 from datetime import datetime
@@ -14,11 +15,14 @@ from ax.modelbridge.factory import get_sobol
 
 TRUE_PCT_ALSIMG = np.array([89.675, 10.0, .325])
 scalarization = np.array([1/4, 1, 12])
+# Every new trial collects this many X-rays. x_counts stays a model input so that earlier
+# trials at other counts are still modeled at the count they were taken at.
+X_COUNTS = 1_000_000
+COLUMNS = ["voltage", "current", "x_counts", "comp_error", "acq_time", "datetime", "pct_Al", "pct_Si", "pct_Mg", "live_time", "pct_dead_time", "X_rate", "status", "reason"]
 
 def run_experiments(prev_data: pd.DataFrame=None):
-    # define these names as variables for reuse (e.g., branin function return)
-    obj1_name = "acq_time"
-    obj2_name = "comp_error"
+    obj_name = "comp_error"
+    tracking_name = "acq_time"
     gs = GenerationStrategy(steps=[
             # GenerationStep(
             #     model=Models.SOBOL,
@@ -29,7 +33,7 @@ def run_experiments(prev_data: pd.DataFrame=None):
                 model=Models.BOTORCH_MODULAR,
                 num_trials=-1,  # No limitation on how many trials should be produced from this step
                 max_parallelism=3,  # Parallelism limit for this step, often lower than for Sobol
-                model_kwargs={"botorch_acqf_class": qLogNoisyExpectedHypervolumeImprovement}
+                model_kwargs={"botorch_acqf_class": qLogNoisyExpectedImprovement}
             ),
         ])
     ax_client = AxClient(generation_strategy=gs, verbose_logging=False, random_seed=42)
@@ -46,36 +50,31 @@ def run_experiments(prev_data: pd.DataFrame=None):
                 "bounds": [1000000, 16000000],
             },
         ],
-        objectives={
-            obj1_name: ObjectiveProperties(minimize=True),
-            obj2_name: ObjectiveProperties(minimize=True),
-        },
+        objectives={obj_name: ObjectiveProperties(minimize=True)},
+        tracking_metric_names=[tracking_name],
     )
 
 
 
-    for exp in prev_data.iterrows():
-        exp = exp[1]
-        print("here")
-        parameters = {pair[0]:pair[1] for pair in zip(["voltage", "current", "x_counts"], exp[["voltage", "current", "x_counts"]])}
+    for _, exp in prev_data.iterrows():
+        parameters = {"voltage": float(exp["voltage"]), "current": float(exp["current"]), "x_counts": int(exp["x_counts"])}
         _, trial_index = ax_client.attach_trial(parameters=parameters)
-
-        # 2. Complete the trial with your evaluated raw data
-        ax_client.complete_trial(
-            trial_index=trial_index,
-            raw_data={
-                obj1_name:(exp[obj1_name], None), obj2_name:(exp[obj2_name], None)
-            },
-        )
+        if exp.get("status") == "ABANDONED":
+            # No data. Ax keeps abandoned trials as pending points, so new suggestions steer away from them.
+            ax_client.abandon_trial(trial_index=trial_index, reason=exp.get("reason"))
+        else:
+            ax_client.complete_trial(
+                trial_index=trial_index,
+                raw_data={obj_name: (exp[obj_name], None), tracking_name: (exp[tracking_name], None)},
+            )
 
     # optimization loop
     while True:
         # get_next_trial performs model fitting and acquisition function evaluation
-        parameterizations, optimization_complete = ax_client.get_next_trials(max_trials=3)
-        times = []
-        live_times = []
-        dead_pcts = []
-        x_rates = []
+        parameterizations, optimization_complete = ax_client.get_next_trials(
+            max_trials=3, fixed_features=FixedFeatures(parameters={"x_counts": X_COUNTS})
+        )
+        measured = {}
         for trial_index, parameterization in list(parameterizations.items()):
             # extract parameters
             x1 = parameterization["voltage"]
@@ -91,14 +90,17 @@ def run_experiments(prev_data: pd.DataFrame=None):
                     break
 
             live_time, dead_time_pct, total_time, x_rate = x_to_live_time(x3)
-            times.append(total_time)
-            live_times.append(live_time)
-            dead_pcts.append(dead_time_pct)
-            x_rates.append(x_rate)
-            # evaluate the dummy objective function
+            if input("Run this trial (R), or abandon it because these settings don't work, e.g. it would take too long (A)? ").strip().lower() == "a":
+                reason = input("Why was it abandoned: ")
+                ax_client.abandon_trial(trial_index=trial_index, reason=reason)
+                prev_data = pd.concat((prev_data, pd.DataFrame([[x1, x2, x3, np.nan, total_time, datetime.now().strftime("%Y-%m-%d %H:%M:%S"), np.nan, np.nan, np.nan, live_time, dead_time_pct, x_rate, "ABANDONED", reason]], columns=COLUMNS)), ignore_index=True, axis=0)
+                prev_data.to_csv("SEM_ALSI10MG_OPTIM_data.csv", index=False)
+                continue
+            measured[trial_index] = (live_time, dead_time_pct, total_time, x_rate)
             print("Now run the experiment under these conditions")
 
-        for i, (trial_index, parameterization) in enumerate(list(parameterizations.items())):
+        for trial_index, (live_time, dead_time_pct, total_time, x_rate) in measured.items():
+            parameterization = parameterizations[trial_index]
             x1 = parameterization["voltage"]
             x2 = parameterization["current"]
             x3 = parameterization["x_counts"]
@@ -109,13 +111,13 @@ def run_experiments(prev_data: pd.DataFrame=None):
             comp_err = np.sum(np.abs((np.array([pct_Al, pct_Si, pct_Mg]) - TRUE_PCT_ALSIMG)) * scalarization)
 
             # report the results back to the algorithm
-            ax_client.complete_trial(trial_index=trial_index, raw_data={"comp_error": comp_err, "acq_time": times[i]})
+            ax_client.complete_trial(trial_index=trial_index, raw_data={obj_name: comp_err, tracking_name: total_time})
             now = datetime.now()
 
             formatted_time = now.strftime("%Y-%m-%d %H:%M:%S")
-            prev_data = pd.concat( (prev_data, pd.DataFrame([[x1, x2, x3, comp_err, times[i], formatted_time, pct_Al, pct_Si, pct_Mg, live_times[i], dead_pcts[i], x_rates[i]]], columns=["voltage", "current", "x_counts", "comp_error", "acq_time", "datetime", "pct_Al", "pct_Si", "pct_Mg", "live_time", "pct_dead_time", "X_rate"])), ignore_index=True, axis=0)
+            prev_data = pd.concat( (prev_data, pd.DataFrame([[x1, x2, x3, comp_err, total_time, formatted_time, pct_Al, pct_Si, pct_Mg, live_time, dead_time_pct, x_rate, "COMPLETED", ""]], columns=COLUMNS)), ignore_index=True, axis=0)
             prev_data.to_csv("SEM_ALSI10MG_OPTIM_data.csv", index=False)
-    pareto_results = ax_client.get_pareto_optimal_parameters()
+    best_parameters = ax_client.get_best_parameters()
 
 def x_to_live_time(x_counts):
     while True:
