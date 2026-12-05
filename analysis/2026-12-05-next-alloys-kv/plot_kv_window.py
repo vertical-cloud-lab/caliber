@@ -1,6 +1,6 @@
 # Plot the DTSA-II kV-window simulation: counting precision at 1M counts (top) and the spread of the XPP
 # correction across mass-absorption-coefficient tables (bottom), per alloy and element, against beam energy.
-# Usage: python plot_kv_window.py kv_window.csv kv_window.png [C90700|C95400]   (last panel: which second bronze)
+# Usage: python plot_kv_window.py kv_window.csv kv_window.png [C65500|C95400|C90700]   (last panel: which second bronze)
 import csv, sys
 import matplotlib
 matplotlib.use("Agg")
@@ -8,18 +8,20 @@ import matplotlib.pyplot as plt
 
 src, out = sys.argv[1], sys.argv[2]
 rows = list(csv.DictReader(open(src)))
-COLORS = {"Mg": "#257de0", "Si": "#f47230", "Fe": "#00b894", "Al": "#6a4ce2", "Ni": "#ec4647",
-          "Sn": "#008a17", "P": "#f2a600", "Pb": "#ee7fac", "Zn": "#ee7fac"}
+# One color per element across all panels; each panel's set passes the all-pairs colorblind check
+COLORS = {"Mg": "#257de0", "Si": "#f47230", "Fe": "#00b894", "Mn": "#6a4ce2", "Al": "#008a17", "Ni": "#ec4647",
+          "Sn": "#f2a600", "P": "#6a4ce2", "Pb": "#ee7fac"}
 TEXT, TEXT2, GRID, BAND = "#191919", "#666666", "#e6e6e6", "#efefef"
 panels = [  # alloy, title, elements, proposed kV range
     ("AlSi10Mg", "AlSi10Mg (Mg 0.2–0.45)", ["Mg", "Si"], (5, 10)),
     ("6063", "6063 (Mg 0.45–0.9, Si 0.2–0.6)", ["Mg", "Si", "Fe"], (5, 10)),
     ("4047", "4047 (Si 11–13, Fe ≤ 0.8)", ["Si", "Fe", "Mg"], (10, 15)),
     ("C63000", "C63000 NAB (Al 9–11, Ni, Fe)", ["Al", "Fe", "Ni"], (15, 20)),
-    (sys.argv[3] if len(sys.argv) > 3 else "C90700", None, None, (15, 20)),
+    (sys.argv[3] if len(sys.argv) > 3 else "C65500", None, None, (15, 20)),
 ]
-second = {"C90700": ("C90700 tin bronze (Sn ~11, P)", ["Sn", "P", "Pb"]),
-          "C95400": ("C95400 Al bronze (Al 10–11.5, Fe 3–5)", ["Al", "Fe", "Ni"])}
+second = {"C65500": ("C65500 Si bronze, to buy (Si 2.8–3.8)", ["Si", "Fe", "Mn"]),
+          "C95400": ("C95400 Al bronze, to buy (Al 10–11.5)", ["Al", "Fe", "Ni"]),
+          "C90700": ("C90700 tin bronze (Sn ~11, P)", ["Sn", "P", "Pb"])}
 a, _, _, rng = panels[-1]
 panels[-1] = (a, second[a][0], second[a][1], rng)
 
@@ -58,8 +60,8 @@ for c, (alloy, title, elms, (k0, k1)) in enumerate(panels):
         ends.sort()
         ys = [math.log10(v) for v, _, _ in ends]
         for i in range(1, len(ys)):
-            if ys[i] - ys[i - 1] < 0.13:
-                ys[i] = ys[i - 1] + 0.13
+            if ys[i] - ys[i - 1] < 0.2:
+                ys[i] = ys[i - 1] + 0.2
         for (v, el, x), y in zip(ends, ys):
             ax.annotate(el, (x, 10 ** y), xytext=(5, 0), textcoords="offset points", va="center", fontsize=8.5, color=TEXT)
         ax.set_yscale("log")
@@ -74,7 +76,7 @@ for c, (alloy, title, elms, (k0, k1)) in enumerate(panels):
         if r == 1:
             ax.set_xlabel("Beam energy (kV)")
 from matplotlib.lines import Line2D
-handles = [Line2D([], [], color=COLORS[e], lw=2, marker="o", ms=5.5, label=e) for e in ["Mg", "Si", "Fe", "Al", "Ni"] + second[panels[-1][0]][1][:2] + ([second[panels[-1][0]][1][2]] if second[panels[-1][0]][1][2] not in ("Ni",) else [])]
+handles = [Line2D([], [], color=COLORS[e], lw=2, marker="o", ms=5.5, label=e) for e in ["Mg", "Si", "Fe", "Al", "Ni"] + second[panels[-1][0]][1]]
 seen, uniq = set(), []
 for h in handles:
     if h.get_label() not in seen:
