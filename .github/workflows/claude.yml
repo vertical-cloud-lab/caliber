@@ -89,6 +89,10 @@ jobs:
       ZENODO_BASE_URL: ${{ secrets.ZENODO_BASE_URL }}
       ZENODO_SANDBOX_API_TOKEN: ${{ secrets.ZENODO_SANDBOX_API_TOKEN }}
       ZENODO_SANDBOX_BASE_URL: ${{ secrets.ZENODO_SANDBOX_BASE_URL }}
+      # MongoDB: its own database user, readWrite on the caliber database only
+      # (lab Atlas cluster alloy), so runs here can't touch other repos' data.
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DATABASE: ${{ secrets.MONGODB_DATABASE }}
 
       # Allow long-blocking foreground commands (e.g., Edison polling)
       BASH_DEFAULT_TIMEOUT_MS: "900000" # 15 min default per Bash call
