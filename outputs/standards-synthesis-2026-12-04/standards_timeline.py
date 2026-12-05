@@ -1,4 +1,4 @@
-# Animated synthesis of the EDS-standards thread in caliber issue #12 (Sep 1 to Dec 4, 2026).
+# Animated synthesis of the EDS-standards thread in caliber issue #12 (Sep 1 to Dec 5, 2026).
 # Each step is a dated comment in the thread. Tiles show how far each element's standard has got;
 # the chart shows the dead times logged for the Al, Si and MgO standards on Nov 11 and 13.
 # Run: python standards_timeline.py  ->  writes standards_timeline.gif next to this file.
@@ -143,9 +143,17 @@ STEPS = [
                                                  ("Fe", "pellet"), ("Ni", "pellet"), ("Cu", "pellet"),
                                                  ("Zn", "pellet"), ("Sn", "pellet"), ("Zr", "702+CoA"),
                                                  ("Sc", "cube"), ("Er", "cube"), ("Ce", "CeO₂")]}),
-    dict(d=date(2026, 12, 4), head="Where it stands",
-         body="3 measured, 12 on order, Li skipped. Next: mount and polish, re-collect all at "
-              "about 10% dead time, get a bulk Mg value.",
+    dict(d=date(2026, 12, 4), head="A bigger desiccator for $159",
+         body="BVV's 3-gallon steel chamber with a glass lid fits four 100 mm holders per layer. "
+              "Print a shelf rack and leak-test it on arrival.",
+         set={}),
+    dict(d=date(2026, 12, 5), head="Backfill with N₂, then leave a vacuum",
+         body="Two pump-and-fill cycles, then about −5 inHg. Air leaks in 3–5× slower, and a failed "
+              "seal leaves 80% dry N₂. Cyclic pumping can wait.",
+         set={}),
+    dict(d=date(2026, 12, 5), head="Where it stands",
+         body="3 measured, 12 on order, Li skipped. Not on ME 13821: 1\u00a0µm and 3\u00a0µm diamond, "
+              "epoxy for the Sn, more pads, the desiccator and its N₂ line.",
          set={}),
 ]
 D0 = STEPS[0]["d"]
@@ -172,7 +180,7 @@ for state, i, series, target, day, rings, ms in frames:
     s = STEPS[i]
     fig = plt.figure(figsize=(11, 8), dpi=100, facecolor="white")
     fig.text(0.02, 0.97, "EDS standards for the Al-alloy campaign", fontsize=17, weight="bold", color=INK, va="center")
-    fig.text(0.02, 0.9375, "How caliber issue #12 went from an element list to an order, Sep 1 to Dec 4, 2026. "
+    fig.text(0.02, 0.9375, "How caliber issue #12 went from an element list to an order, Sep 1 to Dec 5, 2026. "
              "Tile color: how far each element's standard has got.", fontsize=10, color=INK2, va="center")
 
     # Periodic table
