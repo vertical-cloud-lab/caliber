@@ -52,7 +52,8 @@
     .authors { font-size: 1.2rem; margin: 0 0 .35rem; }
     .authors span { display: inline-block; white-space: nowrap; margin: 0 .4rem; }
     .affiliations { font-size: 1.05rem; color: var(--muted); margin: 0; }
-    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.4rem 0 0; }
+    /* max-width splits the seven buttons 4 + 3 on wider screens */
+    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 44rem; margin: 1.4rem auto 0; }
     .button {
       display: inline-flex; align-items: center; gap: .45em;
       background: var(--button); color: #fff; border-radius: 9999px;
