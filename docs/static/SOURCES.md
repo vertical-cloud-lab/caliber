@@ -9,8 +9,6 @@ Every image on `docs/index.html` is a figure already committed to this repo, or 
 | `images/sum_peak.png` | `analysis/2026-11-30-alsi10mg-3kev-peak/sum_peak_vs_count_rate.png` at [`68baca1`](https://github.com/vertical-cloud-lab/caliber/blob/68baca1/analysis/2026-11-30-alsi10mg-3kev-peak/sum_peak_vs_count_rate.png) | #35 |
 | `images/pr11_fit.png` | `scripts/eds_kfactor_quant.png` at [`30be1c0`](https://github.com/vertical-cloud-lab/caliber/blob/30be1c0/scripts/eds_kfactor_quant.png) | PR #11 |
 | `images/voltage_lines.png` | `scripts/eds_voltage_predictions.png` at [`a68e0c6`](https://github.com/vertical-cloud-lab/caliber/blob/a68e0c6/scripts/eds_voltage_predictions.png) | PR #13 |
-| `images/emsoft_ni.jpg` | `outputs/emsoft-run/ni_dynamical_master_pattern.png` at [`00284ac`](https://github.com/vertical-cloud-lab/caliber/blob/00284ac/outputs/emsoft-run/ni_dynamical_master_pattern.png) | #9 |
-| `images/kin_vs_dyn.jpg` | `example/area2-results/master-pattern-comparison/kinematical_vs_dynamical_al.png` at [`b48b27b`](https://github.com/vertical-cloud-lab/caliber/blob/b48b27b/example/area2-results/master-pattern-comparison/kinematical_vs_dynamical_al.png) (simulated patterns only) | PR #8 |
 | `images/outline.jpg` | Crop of `CALIBER_Outline.jpg` on `main`, added by Ronnie Guymon in [`46140a4`](https://github.com/vertical-cloud-lab/caliber/commit/46140a4) | |
 | `images/vacuum_pump.jpg` | Photo in [#16, comment 5670848233](https://github.com/vertical-cloud-lab/caliber/issues/16#issuecomment-5670848233), bottom cropped | #16 |
 

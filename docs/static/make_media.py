@@ -21,9 +21,6 @@ SPECS = [
     # Ronnie's sessions: eXSpy fit of the 19 Aug 5 kV spectrum (PR #11) and the beam-energy predictions (PR #13)
     ("pr11_fit.png", "git:30be1c0:scripts/eds_kfactor_quant.png", None, 1350),
     ("voltage_lines.png", "git:a68e0c6:scripts/eds_voltage_predictions.png", (0, 0, 1720, 583), 1720),
-    # EBSD physics: EMsoft built from source (#9) and kinematical vs dynamical (PR #8)
-    ("emsoft_ni.jpg", "git:00284ac:outputs/emsoft-run/ni_dynamical_master_pattern.png", None, 1639),
-    ("kin_vs_dyn.jpg", "git:b48b27b:example/area2-results/master-pattern-comparison/kinematical_vs_dynamical_al.png", None, 1800),
     # The plan on a whiteboard (Ronnie and Xavier, committed to main in 46140a4)
     ("outline.jpg", "git:46140a4:CALIBER_Outline.jpg", (343, 1440, 1470, 2420), 1127),
     # Vacuum storage: the pump and gauge, #16 (comment 5670848233)

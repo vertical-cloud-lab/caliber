@@ -108,7 +108,7 @@
     .kind { font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
 
     /* Numbers */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin: 1.5rem 0 .5rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin: 1.5rem 0 .5rem; }
     .stat { background: var(--light); border-radius: 8px; padding: .8rem .9rem; }
     .stat b { display: block; font-size: 1.6rem; line-height: 1.2; color: var(--text); font-weight: 600; }
     .stat span { font-size: .85rem; color: var(--muted); }
@@ -156,7 +156,7 @@
       .clips { grid-template-columns: 1fr; }
       .clips .solo { width: auto; justify-self: stretch; }
       .side { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: 1fr; }
       .button { font-size: .92rem; padding: .45em .95em; }
     }
   </style>
@@ -186,10 +186,6 @@
       <a class="button" href="#sessions">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
         <span>Sessions</span>
-      </a>
-      <a class="button" href="#ebsd">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
-        <span>EBSD physics</span>
       </a>
       <a class="button" href="#next">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
@@ -234,9 +230,8 @@
       <div class="stat"><b>0.35&nbsp;wt%</b><span>Mg in AlSi10Mg at 5&nbsp;kV (spec: 0.20 to&nbsp;0.45)</span></div>
       <div class="stat"><b>4 of 4</b><span>bronze elements inside the C63000 limits</span></div>
       <div class="stat"><b>17</b><span>AlSi10Mg spectra for the optimizer so&nbsp;far</span></div>
-      <div class="stat"><b>98</b><span>EMsoft programs built on a CPU-only runner</span></div>
     </div>
-    <p class="note">Sources: AlSi10Mg in <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968567275">#35</a>, the bronze in <a href="https://github.com/vertical-cloud-lab/caliber/pull/28">#28</a>, the optimizer runs in <a href="https://github.com/vertical-cloud-lab/caliber/pull/24">#24</a> and <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7362460908">#35</a>, and EMsoft in <a href="https://github.com/vertical-cloud-lab/caliber/issues/9#issuecomment-5112456244">#9</a>.</p>
+    <p class="note">Sources: AlSi10Mg in <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-6968567275">#35</a>, the bronze in <a href="https://github.com/vertical-cloud-lab/caliber/pull/28">#28</a>, and the optimizer runs in <a href="https://github.com/vertical-cloud-lab/caliber/pull/24">#24</a> and <a href="https://github.com/vertical-cloud-lab/caliber/issues/35#issuecomment-7362460908">#35</a>.</p>
     <div class="side">
       <div class="prose">
         <p style="margin-top:0">The plan was set on a whiteboard in September 2026. EDS gets one objective: make the measured composition match the bulk analysis, (EDX&nbsp;&minus;&nbsp;ICP-MS)&sup2;, by changing the beam energy, the acquisition time and the beam current, starting from Sobol samples that spread the first runs over that space.</p>
@@ -378,25 +373,7 @@
   </div>
 </section>
 
-<section id="ebsd">
-  <div class="container">
-    <h2>EBSD physics, compiled from source</h2>
-    <div class="prose lead">
-      <p>CALIBER covers EBSD as well, where the settings decide how many patterns can be indexed. In July Ronnie and the agent indexed one of the lab's AlSi10Mg maps with kikuchipy, including dictionary indexing, which matches each pattern against simulated ones (<a href="https://github.com/vertical-cloud-lab/caliber/pull/8">#8</a>). That needs a dynamical master pattern for each phase. Only EMsoft computes those, from Fortran source, so the lab had been downloading precomputed ones.</p>
-      <p>On 29 Jul 2026 an agent built EMsoft 5 (98 programs) and EMsoftOO 6 (108 programs) on a CPU-only GitHub runner, patched both to run their OpenCL code on the CPU, and ran the whole chain for Ni: a Monte Carlo of 2 million electrons, then the dynamical Bloch-wave master pattern (<a href="https://github.com/vertical-cloud-lab/caliber/issues/9#issuecomment-5112456244">#9</a>). A new alloy phase can now get its own master pattern here.</p>
-    </div>
-    <figure>
-      <a href="static/images/emsoft_ni.jpg"><img src="static/images/emsoft_ni.jpg" alt="Left: a circular Ni EBSD master pattern with sharp crossing bands and bright zone axes in cubic symmetry. Middle: the Monte Carlo map of backscattered electrons, brightest near the top. Right: the backscattered electron energy spectrum, rising to a peak at 19 keV" loading="lazy" width="1639" height="538"></a>
-      <figcaption><b>Dynamical EBSD physics, run on a CPU.</b> Left: the Ni master pattern (Bloch-wave, 10 to 20&nbsp;keV). Middle and right: the Monte Carlo backscattered electrons at 20&nbsp;keV and 70&deg; tilt, and their energies (<a href="https://github.com/vertical-cloud-lab/caliber/blob/00284ac/outputs/emsoft-run/README.md">00284ac</a>).</figcaption>
-    </figure>
-    <figure>
-      <a href="static/images/kin_vs_dyn.jpg"><img src="static/images/kin_vs_dyn.jpg" alt="Four grey panels for aluminum: the dynamical master pattern from EMsoft with fine band detail; the kinematical master pattern from pure Python with bright spots and few bands; and both projected onto the detector for the same orientation, where the dynamical one shows sharper bands" loading="lazy" width="1800" height="496"></a>
-      <figcaption><b>Why dynamical matters.</b> Al master patterns from EMsoft (dynamical) and from kikuchipy in pure Python (kinematical, 1&nbsp;s), then both projected onto the detector for the same orientation. Kinematical gets band positions right but not intensities (<a href="https://github.com/vertical-cloud-lab/caliber/blob/b48b27b/scripts/master_pattern_python_test.py">b48b27b</a>).</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section id="next" class="light">
+<section id="next">
   <div class="container">
     <h2>Next steps</h2>
     <div class="side">
@@ -422,7 +399,7 @@
   </div>
 </section>
 
-<section id="videos">
+<section id="videos" class="light">
   <div class="container">
     <h2>Videos from the lab</h2>
     <div class="clips">
@@ -447,7 +424,7 @@
   </div>
 </section>
 
-<section id="acknowledgments" class="light">
+<section id="acknowledgments">
   <div class="container narrow">
     <h2>Acknowledgments</h2>
     <div class="prose">
@@ -457,7 +434,7 @@
   </div>
 </section>
 
-<section id="refs">
+<section id="refs" class="light">
   <div class="container narrow">
     <h2>References</h2>
     <ul class="refs">
@@ -467,13 +444,12 @@
       <li>Goldstein, J. I., Newbury, D. E., Michael, J. R., Ritchie, N. W. M., Scott, J. H. J., and Joy, D. C. (2018). Quantitative analysis: the SEM/EDS elemental microanalysis k-ratio procedure for bulk specimens, step-by-step. In <i>Scanning Electron Microscopy and X-Ray Microanalysis</i>, 4th ed., 309-339. Springer. <a href="https://doi.org/10.1007/978-1-4939-6676-9_20">doi:10.1007/978-1-4939-6676-9_20</a> <span class="why">A higher dead time where no measured peak sits under a sum peak.</span></li>
       <li>Ritchie, N. W. M. (2009). Spectrum simulation in DTSA-II. <i>Microscopy and Microanalysis</i> 15, 454-468. <a href="https://doi.org/10.1017/S1431927609990407">doi:10.1017/S1431927609990407</a> <span class="why">The simulated spectra used here.</span></li>
       <li>Kanaya, K., and Okayama, S. (1972). Penetration and energy-loss theory of electrons in solid targets. <i>Journal of Physics D: Applied Physics</i> 5, 43-58. <a href="https://doi.org/10.1088/0022-3727/5/1/308">doi:10.1088/0022-3727/5/1/308</a> <span class="why">The electron range behind the beam-energy choice.</span></li>
-      <li>Callahan, P. G., and De Graef, M. (2013). Dynamical electron backscatter diffraction patterns. Part I: Pattern simulations. <i>Microscopy and Microanalysis</i> 19, 1255-1265. <a href="https://doi.org/10.1017/S1431927613001840">doi:10.1017/S1431927613001840</a> <span class="why">The master patterns EMsoft computes.</span></li>
     </ul>
-    <p class="note">Software: <a href="https://github.com/usnistgov/DTSA-II">DTSA-II</a> and <a href="https://github.com/usnistgov/NeXLSpectrum.jl">NeXL</a> (NIST), <a href="https://github.com/EMsoft-org/EMsoft">EMsoft</a>, <a href="https://kikuchipy.org">kikuchipy</a>, <a href="https://hyperspy.org/exspy/">eXSpy</a>, and <a href="https://ax.dev">Ax</a> with <a href="https://botorch.org">BoTorch</a>. Sibling pages: the <a href="https://vertical-cloud-lab.github.io/powder-doser/">powder doser</a>, <a href="https://vertical-cloud-lab.github.io/robot-arms/">robot arms</a> and <a href="https://vertical-cloud-lab.github.io/tensegrity-optimization/">tensegrity optimization</a>.</p>
+    <p class="note">Software: <a href="https://github.com/usnistgov/DTSA-II">DTSA-II</a> and <a href="https://github.com/usnistgov/NeXLSpectrum.jl">NeXL</a> (NIST), <a href="https://hyperspy.org/exspy/">eXSpy</a>, and <a href="https://ax.dev">Ax</a> with <a href="https://botorch.org">BoTorch</a>. Sibling pages: the <a href="https://vertical-cloud-lab.github.io/powder-doser/">powder doser</a>, <a href="https://vertical-cloud-lab.github.io/robot-arms/">robot arms</a> and <a href="https://vertical-cloud-lab.github.io/tensegrity-optimization/">tensegrity optimization</a>.</p>
   </div>
 </section>
 
-<section id="bibtex" class="light">
+<section id="bibtex">
   <div class="container narrow">
     <h2>BibTeX</h2>
     <pre tabindex="0" role="region" aria-label="BibTeX entry"><code>@misc{caliber2026,
