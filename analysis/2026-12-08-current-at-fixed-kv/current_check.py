@@ -95,3 +95,38 @@ fig.suptitle("AlSi10Mg, same sample, 5 to 25 kV: what changes when only the curr
              x=0.01, ha="left", color=ink, fontsize=11.5)
 fig.tight_layout()
 fig.savefig(os.path.join(out, "current_check.png"), dpi=150)
+
+# Second figure: DTSA-II analytical sum (Ronnie's results, digital-alloy-lab@9ae2c34 dtsa2-results.csv, given as a third
+# argument) against how fast the alloy was counted relative to the Al standard at the same kV
+if len(sys.argv) > 3:
+    res = {r["run"]: r for r in csv.DictReader(open(sys.argv[3]))}
+    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    ax.axhline(1, color=ink2, lw=0.8, zorder=1)
+    ax.axvline(1, color=grid, lw=0.8, zorder=1)
+    for r in alloy:
+        q = res[r["spectrum"]]
+        x = r["kcps"] / stds[r["kV"]]
+        yv = float(q["analytical_sum"])
+        filled = r["amp_us"].startswith("7.68")
+        ax.plot(x, yv, "o", ms=9, mec="white", mew=1.5, zorder=3, mfc=col[r["kV"]] if filled else "white")
+        if not filled:
+            ax.plot(x, yv, "o", ms=7.5, mfc="white", mec=col[r["kV"]], mew=2, zorder=4)
+        name = r["spectrum"].replace("sobol_exp_", "Sobol ").replace("trial", "trial ").replace("_1", "")
+        ax.annotate(f"{name}, {r['kV']:.0f} kV", (x, yv), xytext=(7, 0), textcoords="offset points", va="center",
+                    fontsize=8, color=ink2)
+    ax.set_xscale("log")
+    ax.set_xlim(0.02, 5)
+    ax.set_xticks([0.03, 0.1, 0.3, 1, 3], ["0.03", "0.1", "0.3", "1", "3"])
+    ax.minorticks_off()
+    ax.grid(True, color=grid, lw=0.6, zorder=0)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.set_xlabel("AlSi10Mg count rate ÷ the Al standard's count rate at that kV")
+    ax.set_ylabel("Analytical sum from DTSA-II")
+    h1 = plt.Line2D([], [], ls="", marker="o", ms=9, mfc=ink2, mec="white", label="7.68 µs, like the standards")
+    h2 = plt.Line2D([], [], ls="", marker="o", ms=7.5, mfc="white", mec=ink2, mew=2, label="0.96 µs (standards at 7.68 µs)")
+    ax.legend(handles=[h1, h2], loc="upper right", frameon=False, fontsize=9)
+    ax.set_title("Runs counted much slower than their standards sum well above 1", color=ink, fontsize=11, loc="left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "sum_vs_rate.png"), dpi=150)
