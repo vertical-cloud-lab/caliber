@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "CALIBER: calibrated SEM/EDS for new metal alloy powders"
+authors:
+  - family-names: "Guymon"
+    given-names: "Ronnie"
+    affiliation: "Brigham Young University"
+  - family-names: "Zaitzeff"
+    given-names: "Xavier"
+    affiliation: "Brigham Young University"
+  - family-names: "Neslen"
+    given-names: "Timothy"
+    affiliation: "Brigham Young University"
+  - family-names: "Baird"
+    given-names: "Sterling G."
+    affiliation: "Brigham Young University"
+    orcid: "https://orcid.org/0000-0002-4491-6876"
+abstract: "Calibrated SEM/EDS for new metal alloy powders: which settings to use, and how far to trust the composition."
+repository-code: "https://github.com/vertical-cloud-lab/caliber"
+url: "https://vertical-cloud-lab.github.io/caliber/"
+license: MIT
