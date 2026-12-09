@@ -20,3 +20,4 @@ abstract: "Calibrated SEM/EDS for new metal alloy powders: which settings to use
 repository-code: "https://github.com/vertical-cloud-lab/caliber"
 url: "https://vertical-cloud-lab.github.io/caliber/"
 license: MIT
+doi: "10.5281/zenodo.25015648"
