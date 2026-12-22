@@ -59,7 +59,9 @@ Energy-dispersive X-ray spectroscopy (EDS), Bayesian optimization (BO), aluminum
 12. Pause the CCD camera.
 13. In TEAM, check that the voltage matches the microscope's data bar, the working distance reads about 10 mm, and the amp time is 7.68 µs.
 14. Record the X-ray input count rate (ICPS) of the EDX detector in the lower left-hand corner of TEAM. Enter this information, as well as the percent dead time found next to the count rate, into the script. The script will give you the live time limit.
-15. Click the "Advanced Properties" tab on the right side of the screen, then change "Limit" to being limited by live time and enter the live time given by the script.
+15. Type "y" once you have the live time. The script then asks whether to run this trial or abandon it:
+    - To run it, type "R". Then click the "Advanced Properties" tab on the right side of the screen, change "Limit" to being limited by live time and enter the live time given by the script.
+    - If the settings don't work, for example because the live time would be too long, type "A" and then the reason. The script records the trial as abandoned. Skip to step 19.
 16. Run EDX collection for the live time under the parameter conditions recorded. While the X-rays are being collected, record the ICPS, percent dead time and live time in a GitHub issue.
 17. Save files with the experiment number to the project's folder on Box: the .msa file, and an SEM image (TIFF) of the area. The TIFF's metadata records the voltage and current set on the microscope.
 18. Check each new .msa file. Open it in a text editor and confirm:
@@ -69,7 +71,7 @@ Energy-dispersive X-ray spectroscopy (EDS), Bayesian optimization (BO), aluminum
 
     If a value is wrong, keep the original file, edit a copy (e.g., `exp12_corrected.msa`) to the value actually used, and note what you changed and why. You can check the files by hand, or post them in a GitHub comment and ask `@claude` to check them.
 
-19. Repeat steps 7–18 for the next two parameter sets.
+19. Repeat steps 6–18 for the next two parameter sets.
 20. Process the .msa file for each experiment from the SEM computer in DTSA-II using standards-based quantification analysis. Use standards taken at the same voltage as the experiment. If a standard is an oxide, make sure its composition is entered as the oxide, not a pure element. For example, enter the Mg standard's composition as MgO, not pure Mg.
 21. After DTSA-II processes the data and outputs a guessed composition of the sample for each experiment, enter this data (elemental composition and any other data relevant to the project) into the script. The model will retrain and suggest new experiments.
 22. Run experiments until EDX results match those of the control comparison.
